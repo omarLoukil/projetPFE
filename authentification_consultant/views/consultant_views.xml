@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Vue liste des consultants -->
+        <record id="view_auth_consultant_tree" model="ir.ui.view">
+            <field name="name">auth.consultant.tree</field>
+            <field name="model">auth.consultant</field>
+            <field name="arch" type="xml">
+                <tree string="Consultants/Experts">
+                    <field name="idConsultant"/>
+                    <field name="nom"/>
+                    <field name="prenom"/>
+                    <field name="email"/>
+                    <field name="telephone"/>
+                    <field name="specialite"/>
+                    <field name="tauxHoraire"/>
+                    <field name="nombre_offres_validees"/>
+                    <field name="note_moyenne"/>
+                    <field name="active"/>
+                </tree>
+            </field>
+        </record>
+
+        <!-- Vue formulaire des consultants (simplifiée) -->
+        <record id="view_auth_consultant_form" model="ir.ui.view">
+            <field name="name">auth.consultant.form</field>
+            <field name="model">auth.consultant</field>
+            <field name="arch" type="xml">
+                <form string="Consultant/Expert">
+                    <sheet>
+                        <group>
+                            <group string="Informations personnelles (Spécifications mémoire)">
+                                <field name="idConsultant" readonly="1"/>
+                                <field name="nom" required="1"/>
+                                <field name="prenom" required="1"/>
+                                <field name="email" required="1"/>
+                                <field name="telephone" required="1"/>
+                                <field name="specialite" required="1"/>
+                                <field name="tauxHoraire" required="1"/>
+                            </group>
+                            <group string="Informations professionnelles">
+                                <field name="specialites_secondaires"/>
+                                <field name="experience_annees"/>
+                                <field name="certifications"/>
+                                <field name="langues"/>
+                                <field name="types_projets_preferes"/>
+                                <field name="heures_semaine"/>
+                                <field name="disponible"/>
+                                <field name="date_debut_disponibilite"/>
+                            </group>
+                        </group>
+                        
+                        <group string="Contact">
+                            <group>
+                                <field name="adresse"/>
+                                <field name="ville"/>
+                                <field name="code_postal"/>
+                                <field name="pays"/>
+                            </group>
+                            <group>
+                                <field name="site_web"/>
+                                <field name="linkedin"/>
+                                <field name="dateInscription"/>
+                                <field name="derniere_connexion" readonly="1"/>
+                                <field name="user_id" readonly="1"/>
+                                <field name="active"/>
+                            </group>
+                        </group>
+                        
+                        <group string="Sécurité">
+                            <field name="motDePasse" password="True"/>
+                        </group>
+                        
+                        <group string="Statistiques">
+                            <group>
+                                <field name="note_moyenne" readonly="1"/>
+                                <field name="total_heures_travaillees" readonly="1"/>
+                                <field name="nombre_offres_validees" readonly="1"/>
+                            </group>
+                            <group>
+                                <field name="revenus_total" readonly="1"/>
+                            </group>
+                        </group>
+                        
+                        <notebook>
+                            <page string="Informations Supplémentaires" name="info_supplementaires">
+                                <group string="Statistiques des Offres">
+                                    <p>Les statistiques des offres validées sont disponibles via le tableau de bord consultant.</p>
+                                    <p>Utilisez l'interface web consultant pour voir les offres en cours et validées.</p>
+                                </group>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <!-- Vue recherche des consultants -->
+        <record id="view_auth_consultant_search" model="ir.ui.view">
+            <field name="name">auth.consultant.search</field>
+            <field name="model">auth.consultant</field>
+            <field name="arch" type="xml">
+                <search string="Rechercher Consultants">
+                    <field name="nom"/>
+                    <field name="prenom"/>
+                    <field name="email"/>
+                    <field name="specialite"/>
+                    <field name="idConsultant"/>
+                    <field name="telephone"/>
+                    <filter string="Actifs" name="active" domain="[('active', '=', True)]"/>
+                    <filter string="Inactifs" name="inactive" domain="[('active', '=', False)]"/>
+                    <filter string="Disponibles" name="disponible" domain="[('disponible', '=', True)]"/>
+                    <separator/>
+                    <filter string="Web" name="web" domain="[('types_projets_preferes', '=', 'web')]"/>
+                    <filter string="Mobile" name="mobile" domain="[('types_projets_preferes', '=', 'mobile')]"/>
+                    <filter string="Consulting" name="consulting" domain="[('types_projets_preferes', '=', 'consulting')]"/>
+                    <separator/>
+                    <filter string="Taux > 50€" name="taux_eleve" domain="[('tauxHoraire', '>', 50)]"/>
+                    <filter string="Expérience > 5 ans" name="experience" domain="[('experience_annees', '>', 5)]"/>
+                    <group expand="0" string="Grouper par">
+                        <filter string="Spécialité" name="group_specialite" context="{'group_by': 'specialite'}"/>
+                        <filter string="Type de projets" name="group_type" context="{'group_by': 'types_projets_preferes'}"/>
+                        <filter string="Disponibilité" name="group_disponible" context="{'group_by': 'disponible'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <!-- Action pour les consultants -->
+        <record id="action_auth_consultant" model="ir.actions.act_window">
+            <field name="name">Consultants/Experts</field>
+            <field name="res_model">auth.consultant</field>
+            <field name="view_mode">tree,form</field>
+            <field name="search_view_id" ref="view_auth_consultant_search"/>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Créer votre premier consultant !
+                </p>
+                <p>
+                    Gérez les consultants et experts avec leurs spécialités et offres validées.
+                </p>
+            </field>
+        </record>
+
+        <!-- Menu principal -->
+        <menuitem id="menu_auth_consultant_root" name="Authentification Consultant" sequence="15"/>
+        
+        <!-- Sous-menu Consultants -->
+        <menuitem id="menu_auth_consultant" name="Consultants/Experts" parent="menu_auth_consultant_root" action="action_auth_consultant" sequence="10"/>
+    </data>
+</odoo>

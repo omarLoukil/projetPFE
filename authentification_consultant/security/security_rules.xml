@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Règles de sécurité pour le modèle auth.consultant -->
+        <record id="consultant_rule_own" model="ir.rule">
+            <field name="name">Consultant: accès à son propre profil</field>
+            <field name="model_id" ref="model_auth_consultant"/>
+            <field name="domain_force">[('user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('authentification_consultant.group_consultant'))]"/>
+        </record>
+
+        <!-- Règles pour les offres -->
+        <record id="offre_rule_own" model="ir.rule">
+            <field name="name">Consultant: accès à ses propres offres</field>
+            <field name="model_id" ref="model_consultant_offre"/>
+            <field name="domain_force">['|', ('consultant_id.user_id', '=', user.id), ('state', 'in', ['draft', 'sent'])]</field>
+            <field name="groups" eval="[(4, ref('authentification_consultant.group_consultant'))]"/>
+        </record>
+        
+        <!-- Règle pour les administrateurs -->
+        <record id="consultant_rule_admin" model="ir.rule">
+            <field name="name">Administrateur: accès complet</field>
+            <field name="model_id" search="[('model', 'in', ['auth.consultant', 'consultant.offre'])]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+        </record>
+
+        <!-- Règles d'accès pour le modèle consultant.offre.line -->
+        <record id="consultant_offre_line_consultant_rule" model="ir.rule">
+            <field name="name">Consultant: Accès aux lignes de ses offres</field>
+            <field name="model_id" ref="model_consultant_offre_line"/>
+            <field name="domain_force">[('offre_id.consultant_id.user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('authentification_consultant.group_consultant'))]"/>
+        </record>
+
+        <!-- Règles d'accès pour le modèle consultant.offre.confirm -->
+        <record id="consultant_offre_confirm_consultant_rule" model="ir.rule">
+            <field name="name">Consultant: Accès aux confirmations de ses offres</field>
+            <field name="model_id" ref="model_consultant_offre_confirm"/>
+            <field name="domain_force">[('offre_id.consultant_id.user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('authentification_consultant.group_consultant'))]"/>
+        </record>
+
+        <!-- Règles d'accès pour le modèle consultant.offre.validee -->
+        <record id="consultant_offre_validee_consultant_rule" model="ir.rule">
+            <field name="name">Consultant: Accès à ses offres validées</field>
+            <field name="model_id" ref="model_consultant_offre_validee"/>
+            <field name="domain_force">[('consultant_id.user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('authentification_consultant.group_consultant'))]"/>
+        </record>
+    </data>
+</odoo>

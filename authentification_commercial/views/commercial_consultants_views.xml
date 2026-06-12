@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Liste des consultants pour les commerciaux -->
+        <template id="commercial_consultants_list" name="Liste des Consultants">
+            <t t-call="authentification_commercial.commercial_layout">
+                <div class="container-fluid py-4">
+                    <!-- En-tête -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="card text-white" style="background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);">
+                                <div class="card-body">
+                                    <h2 class="mb-1">Gestion des Consultants</h2>
+                                    <p class="mb-0">Liste de tous les consultants enregistres</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Statistiques rapides -->
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <div class="card bg-primary text-white">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-user-tie fa-2x mb-2"/>
+                                    <h4 class="mb-0" t-esc="len(consultants)"/>
+                                    <small>Total Consultants</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-success text-white">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-user-check fa-2x mb-2"/>
+                                    <h4 class="mb-0" t-esc="len([c for c in consultants if c.active])"/>
+                                    <small>Consultants Actifs</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-info text-white">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-cogs fa-2x mb-2"/>
+                                    <h4 class="mb-0" t-esc="len(set([c.specialite for c in consultants if c.specialite]))"/>
+                                    <small>Specialites</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-warning text-white">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-euro-sign fa-2x mb-2"/>
+                                    <h4 class="mb-0" t-esc="'%.0f' % (sum([c.tauxHoraire for c in consultants if c.tauxHoraire]) / len([c for c in consultants if c.tauxHoraire]) if [c for c in consultants if c.tauxHoraire] else 0)"/>
+                                    <small>Taux moyen (TND/h)</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Liste des consultants -->
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header d-flex justify-content-between align-items-center">
+                                    <h5 class="mb-0">
+                                        <i class="fas fa-user-tie me-2"/>
+                                        Liste des Consultants
+                                    </h5>
+                                    <div class="d-flex gap-2">
+                                        <select class="form-select form-select-sm" style="width: 200px;">
+                                            <option value="">Toutes les specialites</option>
+                                            <option value="conseil">Analyse de Projets</option>
+                                            <option value="formation">Conseil Commercial</option>
+                                            <option value="maintenance">Expertise Technique</option>
+                                        </select>
+                                        <input type="text" class="form-control form-control-sm" placeholder="Rechercher..." style="width: 200px;"/>
+                                        <button class="btn btn-outline-secondary btn-sm">
+                                            <i class="fas fa-search"/>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="card-body p-0">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover mb-0">
+                                            <thead class="table-dark">
+                                                <tr>
+                                                    <th>Nom</th>
+                                                    <th>Prenom</th>
+                                                    <th>Email</th>
+                                                    <th>Telephone</th>
+                                                    <th>Specialite</th>
+                                                    <th>Taux horaire (TND)</th>
+                                                    <th>Statut</th>
+                                                    <th>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <t t-foreach="consultants" t-as="consultant">
+                                                    <tr>
+                                                        <td><strong t-esc="consultant.nom"/></td>
+                                                        <td t-esc="consultant.prenom"/>
+                                                        <td>
+                                                            <a t-att-href="'mailto:' + consultant.email" class="text-decoration-none">
+                                                                <i class="fas fa-envelope me-1"/>
+                                                                <t t-esc="consultant.email"/>
+                                                            </a>
+                                                        </td>
+                                                        <td>
+                                                            <a t-att-href="'tel:' + consultant.telephone" class="text-decoration-none">
+                                                                <i class="fas fa-phone me-1"/>
+                                                                <t t-esc="consultant.telephone"/>
+                                                            </a>
+                                                        </td>
+                                                        <td>
+                                                            <span t-if="consultant.specialite == 'conseil'" class="badge bg-primary">
+                                                                <i class="fas fa-chart-line me-1"/>
+                                                                Analyse de Projets
+                                                            </span>
+                                                            <span t-elif="consultant.specialite == 'formation'" class="badge bg-success">
+                                                                <i class="fas fa-handshake me-1"/>
+                                                                Conseil Commercial
+                                                            </span>
+                                                            <span t-elif="consultant.specialite == 'maintenance'" class="badge bg-info">
+                                                                <i class="fas fa-cogs me-1"/>
+                                                                Expertise Technique
+                                                            </span>
+                                                            <span t-else="" class="badge bg-secondary">
+                                                                <i class="fas fa-question me-1"/>
+                                                                Non renseigne
+                                                            </span>
+                                                        </td>
+                                                        <td>
+                                                            <strong t-if="consultant.tauxHoraire" class="text-success">
+                                                                <t t-esc="consultant.tauxHoraire"/> TND/h
+                                                            </strong>
+                                                            <span t-else="" class="text-muted">Non renseigne</span>
+                                                        </td>
+                                                        <td>
+                                                            <span t-if="consultant.active" class="badge bg-success">
+                                                                <i class="fas fa-check me-1"/>
+                                                                Actif
+                                                            </span>
+                                                            <span t-else="" class="badge bg-danger">
+                                                                <i class="fas fa-times me-1"/>
+                                                                Inactif
+                                                            </span>
+                                                        </td>
+                                                        <td>
+                                                            <div class="btn-group btn-group-sm">
+                                                                <button class="btn btn-outline-primary" title="Voir details">
+                                                                    <i class="fas fa-eye"/>
+                                                                </button>
+                                                                <button class="btn btn-outline-info" title="Voir offres validees">
+                                                                    <i class="fas fa-file-contract"/>
+                                                                </button>
+                                                                <button class="btn btn-outline-success" title="Contacter">
+                                                                    <i class="fas fa-envelope"/>
+                                                                </button>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                </t>
+                                                <t t-if="not consultants">
+                                                    <tr>
+                                                        <td colspan="8" class="text-center text-muted py-4">
+                                                            <i class="fas fa-user-tie fa-2x mb-2 d-block"/>
+                                                            <p class="mb-1">Aucun consultant enregistre</p>
+                                                            <small>Les consultants apparaitront ici une fois inscrits</small>
+                                                        </td>
+                                                    </tr>
+                                                </t>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Boutons d'action -->
+                    <div class="row mt-4">
+                        <div class="col-12 text-center">
+                            <a href="/auth/commercial/dashboard" class="btn btn-secondary me-2">
+                                <i class="fas fa-arrow-left me-2"/>
+                                Retour au tableau de bord
+                            </a>
+                            <button class="btn btn-primary" onclick="window.print()">
+                                <i class="fas fa-print me-2"/>
+                                Imprimer la liste
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </template>
+    </data>
+</odoo>

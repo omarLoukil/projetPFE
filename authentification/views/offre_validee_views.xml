@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vues pour le modèle consultant.offre.validee -->
+    <record id="view_offre_validee_tree" model="ir.ui.view">
+        <field name="name">consultant.offre.validee.tree</field>
+        <field name="model">consultant.offre.validee</field>
+        <field name="arch" type="xml">
+            <tree string="Offres Validées" decoration-success="statut_validation == 'validee'"
+                   decoration-warning="statut_validation in ['en_attente', 'en_cours']"
+                   decoration-danger="statut_validation == 'rejetee'">
+                <field name="titre_offre"/>
+                <field name="client_id" optional="show"/>
+                <field name="consultant_id" optional="show"/>
+                <field name="type_offre"/>
+                <field name="budget_final" sum="Budget Total"/>
+                <field name="date_creation"/>
+                <field name="date_validation"/>
+                <field name="statut_validation"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_offre_validee_form" model="ir.ui.view">
+        <field name="name">consultant.offre.validee.form</field>
+        <field name="model">consultant.offre.validee</field>
+        <field name="arch" type="xml">
+            <form string="Offre Validée">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_valider" string="Valider" type="object" class="oe_stat_button" attrs="{'invisible': [('statut_validation', '=', 'validee')]}">
+                            <field name="statut_validation" widget="statinfo" string="Valider"/>
+                        </button>
+                        <button name="action_rejeter" string="Rejeter" type="object" class="oe_stat_button" attrs="{'invisible': [('statut_validation', '=', 'rejetee')]}">
+                            <field name="statut_validation" widget="statinfo" string="Rejeter"/>
+                        </button>
+                        <button name="action_mettre_en_attente" string="Mettre en attente" type="object" class="oe_stat_button" attrs="{'invisible': [('statut_validation', 'in', ['en_attente', 'en_cours'])]}">
+                            <field name="statut_validation" widget="statinfo" string="Mettre en attente"/>
+                        </button>
+                    </div>
+                    
+                    <div class="oe_title">
+                        <h1>
+                            <field name="titre_offre" placeholder="Titre de l'offre"/>
+                        </h1>
+                        <h2>
+                            <span>Offre </span>
+                            <field name="statut_validation" widget="statusbar" statusbar_visible="en_attente,en_cours,validee,rejetee"/>
+                        </h2>
+                    </div>
+                    
+                    <group>
+                        <group>
+                            <field name="client_id" options="{'no_open': True}"/>
+                            <field name="consultant_id" options="{'no_open': True}"/>
+                            <field name="type_offre"/>
+                            <field name="budget_final"/>
+                        </group>
+                        <group>
+                            <field name="date_creation"/>
+                            <field name="date_validation" attrs="{'invisible': [('statut_validation', 'in', ['en_attente', 'en_cours'])]}"/>
+                            <field name="date_expiration"/>
+                            <field name="duree"/>
+                        </group>
+                    </group>
+                    
+                    <notebook>
+                        <page string="Description">
+                            <field name="description_offre" nolabel="1"/>
+                        </page>
+                        <page string="Commentaires">
+                            <field name="commentaire_consultant" nolabel="1"/>
+                        </page>
+
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers"/>
+                    <field name="activity_ids" widget="mail_activity"/>
+                    <field name="message_ids" widget="mail_thread"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Actions et menus -->
+    <record id="action_offre_validee" model="ir.actions.act_window">
+        <field name="name">Offres Validées</field>
+        <field name="res_model">consultant.offre.validee</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Aucune offre validée pour le moment.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_offre_validee_root" name="Offres" sequence="10"/>
+    <menuitem id="menu_offre_validee" name="Offres Validées" parent="menu_offre_validee_root" action="action_offre_validee" sequence="10"/>
+
+</odoo>

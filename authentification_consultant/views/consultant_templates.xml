@@ -1,0 +1,724 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Template pour le formulaire d'inscription consultant -->
+        <template id="consultant_register_form" name="Inscription Consultant">
+            <html>
+                <head>
+                    <meta charset="utf-8"/>
+                    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+                    <title>Inscription Consultant</title>
+                    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+                    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"/>
+                    <style>
+                        * {
+                            margin: 0;
+                            padding: 0;
+                            box-sizing: border-box;
+                        }
+
+                        body {
+                            min-height: 100vh;
+                            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                            padding: 20px 0;
+                        }
+
+                        .register-container {
+                            width: 100%;
+                            max-width: 800px;
+                            margin: 0 auto;
+                            padding: 20px;
+                        }
+
+                        .register-card {
+                            background: white;
+                            border-radius: 20px;
+                            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+                            overflow: hidden;
+                            /* SUPPRESSION ANIMATION QUI PEUT BLOQUER LES CLICS */
+                        }
+
+                        /* SUPPRESSION KEYFRAMES QUI PEUVENT BLOQUER LES CLICS */
+                        /*
+                        @keyframes slideUp {
+                            from {
+                                opacity: 0;
+                                transform: translateY(50px);
+                            }
+                            to {
+                                opacity: 1;
+                                transform: translateY(0);
+                            }
+                        }
+                        */
+
+                        .register-header {
+                            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                            color: white;
+                            text-align: center;
+                            padding: 3rem 2rem 2rem 2rem;
+                        }
+
+                        .register-header h1 {
+                            margin: 0;
+                            font-size: 2.2rem;
+                            font-weight: 300;
+                            margin-bottom: 0.5rem;
+                        }
+
+                        .register-header p {
+                            margin: 0;
+                            opacity: 0.9;
+                            font-size: 1.1rem;
+                        }
+
+                        .register-body {
+                            padding: 3rem 2rem;
+                        }
+
+                        .form-group {
+                            margin-bottom: 1.5rem;
+                        }
+
+                        .form-label {
+                            font-weight: 600;
+                            color: #333;
+                            margin-bottom: 0.5rem;
+                            display: block;
+                        }
+
+                        .required {
+                            color: #e74c3c;
+                        }
+
+                        .form-control {
+                            border: 2px solid #e1e5e9;
+                            border-radius: 10px;
+                            padding: 0.8rem 1rem;
+                            font-size: 1rem;
+                            transition: all 0.3s ease;
+                            width: 100%;
+                        }
+
+                        .form-control:focus {
+                            border-color: #667eea;
+                            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+                            outline: none;
+                        }
+
+                        .btn-register {
+                            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                            border: none;
+                            border-radius: 10px;
+                            padding: 1rem 2rem;
+                            font-size: 1.1rem;
+                            font-weight: 600;
+                            text-transform: uppercase;
+                            letter-spacing: 0.5px;
+                            width: 100%;
+                            color: white;
+                            transition: all 0.3s ease;
+                            margin-bottom: 1.5rem;
+                            cursor: pointer;
+                        }
+
+                        .btn-register:hover {
+                            transform: translateY(-2px);
+                            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+                        }
+
+                        .btn-login {
+                            color: #667eea;
+                            text-decoration: none;
+                            font-weight: 600;
+                            transition: all 0.3s ease;
+                        }
+
+                        .btn-login:hover {
+                            color: #764ba2;
+                            text-decoration: underline;
+                        }
+
+                        .alert {
+                            border-radius: 10px;
+                            border: none;
+                            padding: 1rem 1.5rem;
+                            margin-bottom: 2rem;
+                            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+                            color: white;
+                        }
+
+                        .text-center {
+                            text-align: center;
+                        }
+
+                        .consultant-badge {
+                            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+                            color: white;
+                            padding: 0.3rem 0.8rem;
+                            border-radius: 15px;
+                            font-size: 0.8rem;
+                            font-weight: 600;
+                            margin-left: 10px;
+                        }
+
+                        .text-danger {
+                            color: #e74c3c !important;
+                            font-size: 0.9rem;
+                            margin-top: 0.3rem;
+                        }
+
+                        .has-error .form-control {
+                            border-color: #e74c3c;
+                        }
+
+                        .row {
+                            display: flex;
+                            flex-wrap: wrap;
+                            margin: 0 -15px;
+                        }
+
+                        .col-md-6 {
+                            flex: 0 0 50%;
+                            max-width: 50%;
+                            padding: 0 15px;
+                        }
+
+                        @media (max-width: 768px) {
+                            .col-md-6 {
+                                flex: 0 0 100%;
+                                max-width: 100%;
+                            }
+
+                            .register-header {
+                                padding: 2rem 1.5rem 1.5rem 1.5rem;
+                            }
+
+                            .register-header h1 {
+                                font-size: 1.8rem;
+                            }
+
+                            .register-body {
+                                padding: 2rem 1.5rem;
+                            }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="register-container">
+                        <div class="register-card">
+                            <div class="register-header">
+                                <h1>
+                                    <i class="fas fa-user-graduate" style="margin-right: 15px;"/>
+                                    Inscription Consultant
+                                    <span class="consultant-badge">EXPERT</span>
+                                </h1>
+                                <p>Rejoignez notre réseau d'experts consultants</p>
+                            </div>
+
+                            <div class="register-body">
+                                <!-- Affichage des erreurs -->
+                                <t t-if="error">
+                                    <div class="alert">
+                                        <i class="fas fa-exclamation-triangle" style="margin-right: 10px;"/>
+                                        <t t-esc="error"/>
+                                    </div>
+                                </t>
+
+                                <!-- Formulaire d'inscription -->
+                                <form method="post" action="/auth/consultant/register">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                                    <div class="row">
+                                        <!-- Nom -->
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label class="form-label" for="nom">
+                                                    Nom <span class="required">*</span>
+                                                </label>
+                                                <input type="text"
+                                                       class="form-control"
+                                                       id="nom"
+                                                       name="nom"
+                                                       required="required"
+                                                       t-att-value="values.get('nom', '')"
+                                                       placeholder="Votre nom"/>
+                                            </div>
+                                        </div>
+
+                                        <!-- Prénom -->
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label class="form-label" for="prenom">
+                                                    Prénom <span class="required">*</span>
+                                                </label>
+                                                <input type="text"
+                                                       class="form-control"
+                                                       id="prenom"
+                                                       name="prenom"
+                                                       required="required"
+                                                       t-att-value="values.get('prenom', '')"
+                                                       placeholder="Votre prénom"/>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row">
+                                        <!-- Email -->
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label class="form-label" for="email">
+                                                    Email <span class="required">*</span>
+                                                </label>
+                                                <input type="email"
+                                                       class="form-control"
+                                                       id="email"
+                                                       name="email"
+                                                       required="required"
+                                                       t-att-value="values.get('email', '')"
+                                                       placeholder="votre.email@exemple.com"/>
+                                            </div>
+                                        </div>
+
+                                        <!-- Téléphone -->
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label class="form-label" for="telephone">
+                                                    Téléphone <span class="required">*</span>
+                                                </label>
+                                                <input type="tel"
+                                                       class="form-control"
+                                                       id="telephone"
+                                                       name="telephone"
+                                                       required="required"
+                                                       t-att-value="values.get('telephone', '')"
+                                                       placeholder="+33 1 23 45 67 89"/>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row">
+                                        <!-- Spécialité -->
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label class="form-label" for="specialite">
+                                                    Spécialité <span class="required">*</span>
+                                                </label>
+                                                <input type="text"
+                                                       class="form-control"
+                                                       id="specialite"
+                                                       name="specialite"
+                                                       required="required"
+                                                       t-att-value="values.get('specialite', '')"
+                                                       placeholder="Ex: Développement Web, IA, etc."/>
+                                            </div>
+                                        </div>
+
+                                        <!-- Taux Horaire -->
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label class="form-label" for="tauxHoraire">
+                                                    Taux Horaire (€) <span class="required">*</span>
+                                                </label>
+                                                <input type="number"
+                                                       class="form-control"
+                                                       id="tauxHoraire"
+                                                       name="tauxHoraire"
+                                                       required="required"
+                                                       min="0"
+                                                       step="0.01"
+                                                       t-att-value="values.get('tauxHoraire', '')"
+                                                       placeholder="50.00"/>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Mot de passe -->
+                                    <div class="form-group">
+                                        <label class="form-label" for="motDePasse">
+                                            Mot de passe <span class="required">*</span>
+                                        </label>
+                                        <input type="password"
+                                               class="form-control"
+                                               id="motDePasse"
+                                               name="motDePasse"
+                                               required="required"
+                                               placeholder="Choisissez un mot de passe sécurisé"/>
+                                    </div>
+
+                                    <!-- Boutons -->
+                                    <div class="form-group text-center mt-4">
+                                        <button type="submit" class="btn-register">
+                                            <i class="fas fa-user-plus" style="margin-right: 10px;"/>
+                                            Créer le compte consultant
+                                        </button>
+
+                                        <!-- Lien de connexion -->
+                                        <div class="text-center">
+                                            <p style="margin-bottom: 5px;">Déjà inscrit ?</p>
+                                            <a href="/auth/consultant/login" class="btn-login">
+                                                Se connecter
+                                            </a>
+                                        </div>
+
+                                        <!-- Liens vers autres espaces -->
+                                        <div class="text-center" style="margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #eee;">
+                                            <p style="margin-bottom: 10px; color: #666;">Autres espaces :</p>
+                                            <div style="display: flex; justify-content: space-around;">
+                                                <a href="/auth/client/login" style="color: #667eea; text-decoration: none;">
+                                                    <i class="fas fa-user"/> Client
+                                                </a>
+                                                <a href="/auth/commercial/login" style="color: #2c3e50; text-decoration: none;">
+                                                    <i class="fas fa-user-tie"/> Commercial
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </body>
+            </html>
+        </template>
+
+        <!-- Template v2 pour le formulaire d'inscription consultant -->
+        <template id="consultant_register_form_v2" name="Inscription Consultant V2">
+            <html>
+                <head>
+                    <meta charset="utf-8"/>
+                    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+                    <title>Inscription Consultant</title>
+                    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+                    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"/>
+                    <style>
+                        body {
+                            min-height: 100vh;
+                            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                            padding: 20px 0;
+                        }
+                        .register-container {
+                            width: 100%;
+                            max-width: 800px;
+                            margin: 0 auto;
+                            padding: 20px;
+                        }
+                        .register-card {
+                            background: white;
+                            border-radius: 20px;
+                            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+                            overflow: hidden;
+                        }
+                        .register-header {
+                            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                            color: white;
+                            text-align: center;
+                            padding: 3rem 2rem 2rem 2rem;
+                        }
+                        .register-body {
+                            padding: 3rem 2rem;
+                        }
+                        .form-group {
+                            margin-bottom: 1.5rem;
+                        }
+                        .form-label {
+                            font-weight: 600;
+                            color: #333;
+                            margin-bottom: 0.5rem;
+                            display: block;
+                        }
+                        .required {
+                            color: #e74c3c;
+                        }
+                        .form-control {
+                            border: 2px solid #e1e5e9;
+                            border-radius: 10px;
+                            padding: 0.8rem 1rem;
+                            font-size: 1rem;
+                            transition: all 0.3s ease;
+                            width: 100%;
+                        }
+                        .form-control:focus {
+                            border-color: #667eea;
+                            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+                            outline: none;
+                        }
+                        .btn-register {
+                            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                            border: none;
+                            border-radius: 10px;
+                            padding: 1rem 2rem;
+                            font-size: 1.1rem;
+                            font-weight: 600;
+                            text-transform: uppercase;
+                            letter-spacing: 0.5px;
+                            width: 100%;
+                            color: white;
+                            transition: all 0.3s ease;
+                            margin-bottom: 1.5rem;
+                            cursor: pointer;
+                        }
+                        .btn-register:hover {
+                            transform: translateY(-2px);
+                            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+                        }
+                        .alert {
+                            border-radius: 10px;
+                            border: none;
+                            padding: 1rem 1.5rem;
+                            margin-bottom: 2rem;
+                            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+                            color: white;
+                        }
+                        .error-field {
+                            border-color: #e74c3c !important;
+                        }
+                        .error-message {
+                            color: #e74c3c;
+                            font-size: 0.8rem;
+                            margin-top: 0.3rem;
+                        }
+                        .consultant-badge {
+                            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+                            color: white;
+                            padding: 0.3rem 0.8rem;
+                            border-radius: 15px;
+                            font-size: 0.8rem;
+                            font-weight: 600;
+                            margin-left: 10px;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="register-container">
+                        <div class="register-card">
+                            <div class="register-header">
+                                <h1>
+                                    <i class="fas fa-user-graduate" style="margin-right: 15px;"/>
+                                    Inscription Consultant
+                                    <span class="consultant-badge">EXPERT</span>
+                                </h1>
+                                <p>Rejoignez notre réseau d'experts consultants</p>
+                            </div>
+
+                            <div class="register-body">
+                                <!-- Affichage des erreurs générales -->
+                                <t t-if="error">
+                                    <div class="alert">
+                                        <i class="fas fa-exclamation-triangle" style="margin-right: 10px;"/>
+                                        <t t-esc="error"/>
+                                    </div>
+                                </t>
+
+                                <!-- Formulaire d'inscription -->
+                                <form method="post" action="/auth/consultant/register">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                                    <div class="row">
+                                        <!-- Nom -->
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label class="form-label" for="nom">
+                                                    Nom <span class="required">*</span>
+                                                </label>
+                                                <input type="text"
+                                                       t-attf-class="form-control #{errors.get('nom') and 'error-field' or ''}"
+                                                       id="nom"
+                                                       name="nom"
+                                                       required="required"
+                                                       placeholder="Votre nom de famille"
+                                                       t-att-value="values and values.get('nom') or ''"/>
+                                                <t t-if="errors.get('nom')">
+                                                    <div class="error-message">
+                                                        <i class="fas fa-exclamation-circle"></i>
+                                                        <t t-esc="errors['nom']"/>
+                                                    </div>
+                                                </t>
+                                            </div>
+                                        </div>
+
+                                        <!-- Prénom -->
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label class="form-label" for="prenom">
+                                                    Prénom <span class="required">*</span>
+                                                </label>
+                                                <input type="text"
+                                                       t-attf-class="form-control #{errors.get('prenom') and 'error-field' or ''}"
+                                                       id="prenom"
+                                                       name="prenom"
+                                                       required="required"
+                                                       placeholder="Votre prénom"
+                                                       t-att-value="values and values.get('prenom') or ''"/>
+                                                <t t-if="errors.get('prenom')">
+                                                    <div class="error-message">
+                                                        <i class="fas fa-exclamation-circle"></i>
+                                                        <t t-esc="errors['prenom']"/>
+                                                    </div>
+                                                </t>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Email -->
+                                    <div class="form-group">
+                                        <label class="form-label" for="email">
+                                            Email professionnel <span class="required">*</span>
+                                        </label>
+                                        <input type="email"
+                                               t-attf-class="form-control #{errors.get('email') and 'error-field' or ''}"
+                                               id="email"
+                                               name="email"
+                                               required="required"
+                                               placeholder="votre.email@consultant.com"
+                                               t-att-value="values and values.get('email') or ''"/>
+                                        <t t-if="errors.get('email')">
+                                            <div class="error-message">
+                                                <i class="fas fa-exclamation-circle"></i>
+                                                <t t-esc="errors['email']"/>
+                                            </div>
+                                        </t>
+                                    </div>
+
+                                    <div class="row">
+                                        <!-- Téléphone -->
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label class="form-label" for="telephone">
+                                                    Téléphone <span class="required">*</span>
+                                                </label>
+                                                <input type="tel"
+                                                       t-attf-class="form-control #{errors.get('telephone') and 'error-field' or ''}"
+                                                       id="telephone"
+                                                       name="telephone"
+                                                       required="required"
+                                                       placeholder="12345678 (8 chiffres)"
+                                                       pattern="[0-9]{8}"
+                                                       t-att-value="values and values.get('telephone') or ''"/>
+                                                <t t-if="errors.get('telephone')">
+                                                    <div class="error-message">
+                                                        <i class="fas fa-exclamation-circle"></i>
+                                                        <t t-esc="errors['telephone']"/>
+                                                    </div>
+                                                </t>
+                                            </div>
+                                        </div>
+
+                                        <!-- Taux Horaire -->
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label class="form-label" for="tauxHoraire">
+                                                    Taux Horaire (TND/h) <span class="required">*</span>
+                                                </label>
+                                                <input type="number"
+                                                       t-attf-class="form-control #{errors.get('tauxHoraire') and 'error-field' or ''}"
+                                                       id="tauxHoraire"
+                                                       name="tauxHoraire"
+                                                       required="required"
+                                                       placeholder="50"
+                                                       min="1"
+                                                       max="1000"
+                                                       step="0.01"
+                                                       t-att-value="values and values.get('tauxHoraire') or ''"/>
+                                                <t t-if="errors.get('tauxHoraire')">
+                                                    <div class="error-message">
+                                                        <i class="fas fa-exclamation-circle"></i>
+                                                        <t t-esc="errors['tauxHoraire']"/>
+                                                    </div>
+                                                </t>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Spécialité -->
+                                    <div class="form-group">
+                                        <label class="form-label" for="specialite">
+                                            Spécialité <span class="required">*</span>
+                                        </label>
+                                        <select t-attf-class="form-control #{errors.get('specialite') and 'error-field' or ''}"
+                                                id="specialite"
+                                                name="specialite"
+                                                required="required">
+                                            <option value="">Choisissez votre spécialité</option>
+                                            <option value="analyse_projets" t-att-selected="values and values.get('specialite') == 'analyse_projets' and 'selected' or None">Analyse de Projets</option>
+                                            <option value="conseil_business" t-att-selected="values and values.get('specialite') == 'conseil_business' and 'selected' or None">Conseil Business</option>
+                                            <option value="expertise_technique" t-att-selected="values and values.get('specialite') == 'expertise_technique' and 'selected' or None">Expertise Technique</option>
+                                        </select>
+                                        <t t-if="errors.get('specialite')">
+                                            <div class="error-message">
+                                                <i class="fas fa-exclamation-circle"></i>
+                                                <t t-esc="errors['specialite']"/>
+                                            </div>
+                                        </t>
+                                    </div>
+
+                                    <div class="row">
+                                        <!-- Mot de passe -->
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label class="form-label" for="motDePasse">
+                                                    Mot de passe <span class="required">*</span>
+                                                </label>
+                                                <input type="password"
+                                                       t-attf-class="form-control #{errors.get('motDePasse') and 'error-field' or ''}"
+                                                       id="motDePasse"
+                                                       name="motDePasse"
+                                                       required="required"
+                                                       placeholder="Minimum 6 caractères"/>
+                                                <t t-if="errors.get('motDePasse')">
+                                                    <div class="error-message">
+                                                        <i class="fas fa-exclamation-circle"></i>
+                                                        <t t-esc="errors['motDePasse']"/>
+                                                    </div>
+                                                </t>
+                                            </div>
+                                        </div>
+
+                                        <!-- Confirmation mot de passe -->
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label class="form-label" for="confirmMotDePasse">
+                                                    Confirmer le mot de passe <span class="required">*</span>
+                                                </label>
+                                                <input type="password"
+                                                       t-attf-class="form-control #{errors.get('confirmMotDePasse') and 'error-field' or ''}"
+                                                       id="confirmMotDePasse"
+                                                       name="confirmMotDePasse"
+                                                       required="required"
+                                                       placeholder="Répétez le mot de passe"/>
+                                                <t t-if="errors.get('confirmMotDePasse')">
+                                                    <div class="error-message">
+                                                        <i class="fas fa-exclamation-circle"></i>
+                                                        <t t-esc="errors['confirmMotDePasse']"/>
+                                                    </div>
+                                                </t>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Bouton d'inscription -->
+                                    <div class="form-group text-center mt-4">
+                                        <button type="submit" class="btn-register">
+                                            <i class="fas fa-user-plus" style="margin-right: 10px;"/>
+                                            Créer le compte consultant
+                                        </button>
+
+                                        <!-- Lien de connexion -->
+                                        <div class="text-center">
+                                            <p style="margin-bottom: 5px;">Déjà inscrit ?</p>
+                                            <a href="/auth/consultant/login" style="color: #667eea; text-decoration: none; font-weight: 600;">
+                                                Se connecter
+                                            </a>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </body>
+            </html>
+        </template>
+    </data>
+</odoo>

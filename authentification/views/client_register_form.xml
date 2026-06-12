@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Template pour le formulaire d'inscription client -->
+        <template id="client_register_form" name="Inscription Client">
+            <html>
+                <head>
+                    <meta charset="utf-8"/>
+                    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+                    <title>Inscription Client</title>
+                    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+                    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"/>
+                    <link rel="stylesheet" href="/authentification/static/src/css/register.css"/>
+                </head>
+                <body>
+                    <div class="register-container">
+                        <div class="register-header">
+                            <h1>
+                                <i class="fas fa-user-plus"/>
+                                Inscription Client
+                                <span class="client-badge">NOUVEAU</span>
+                            </h1>
+                            <p>Créez votre compte pour accéder à nos services</p>
+                        </div>
+
+                        <div class="register-body">
+                            <!-- Affichage des erreurs -->
+                            <t t-if="error">
+                                <div class="alert">
+                                    <i class="fas fa-exclamation-triangle" style="margin-right: 10px;"/>
+                                    <t t-esc="error"/>
+                                </div>
+                            </t>
+
+                            <!-- Formulaire d'inscription -->
+                            <form method="post" action="/auth/client/register">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                                <!-- Nom et Prénom -->
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label" for="nom">
+                                            Nom <span class="required">*</span>
+                                        </label>
+                                        <input type="text"
+                                               t-att-class="'form-control' + (' error' if errors.get('nom') else '')"
+                                               id="nom"
+                                               name="nom"
+                                               required="required"
+                                               placeholder="Votre nom de famille"
+                                               t-att-value="values.get('nom', '')"/>
+                                        <t t-if="errors.get('nom')">
+                                            <span class="error-message">
+                                                <i class="fas fa-exclamation-circle"/>
+                                                <t t-esc="errors['nom']"/>
+                                            </span>
+                                        </t>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label" for="prenom">
+                                            Prénom <span class="required">*</span>
+                                        </label>
+                                        <input type="text"
+                                               t-att-class="'form-control' + (' error' if errors.get('prenom') else '')"
+                                               id="prenom"
+                                               name="prenom"
+                                               required="required"
+                                               placeholder="Votre prénom"
+                                               t-att-value="values.get('prenom', '')"/>
+                                        <t t-if="errors.get('prenom')">
+                                            <span class="error-message">
+                                                <i class="fas fa-exclamation-circle"/>
+                                                <t t-esc="errors['prenom']"/>
+                                            </span>
+                                        </t>
+                                    </div>
+                                </div>
+
+                                <!-- Nom Société -->
+                                <div class="form-group">
+                                    <label class="form-label" for="nomSociete">
+                                        Nom Société (optionnel)
+                                    </label>
+                                    <input type="text"
+                                           class="form-control"
+                                           id="nomSociete"
+                                           name="nomSociete"
+                                           placeholder="Nom de votre société"
+                                           t-att-value="values.get('nomSociete', '')"/>
+                                </div>
+
+                                <!-- Email -->
+                                <div class="form-group">
+                                    <label class="form-label" for="email">
+                                        Email <span class="required">*</span>
+                                    </label>
+                                    <input type="email"
+                                           t-att-class="'form-control' + (' error' if errors.get('email') else '')"
+                                           id="email"
+                                           name="email"
+                                           required="required"
+                                           placeholder="votre.email@exemple.com"
+                                           t-att-value="values.get('email', '')"/>
+                                    <t t-if="errors.get('email')">
+                                        <span class="error-message">
+                                            <i class="fas fa-exclamation-circle"/>
+                                            <t t-esc="errors['email']"/>
+                                        </span>
+                                    </t>
+                                </div>
+
+                                <!-- Téléphone -->
+                                <div class="form-group">
+                                    <label class="form-label" for="telephone">
+                                        Téléphone <span class="required">*</span>
+                                    </label>
+                                    <input type="tel"
+                                           t-att-class="'form-control' + (' error' if errors.get('telephone') else '')"
+                                           id="telephone"
+                                           name="telephone"
+                                           required="required"
+                                           placeholder="12345678 (8 chiffres)"
+                                           pattern="[0-9]{8}"
+                                           maxlength="8"
+                                           t-att-value="values.get('telephone', '')"/>
+                                    <t t-if="errors.get('telephone')">
+                                        <span class="error-message">
+                                            <i class="fas fa-exclamation-circle"/>
+                                            <t t-esc="errors['telephone']"/>
+                                        </span>
+                                    </t>
+                                </div>
+
+                                <!-- Adresse -->
+                                <div class="form-group">
+                                    <label class="form-label" for="adresse">
+                                        Adresse <span class="required">*</span>
+                                    </label>
+                                    <textarea t-att-class="'form-control' + (' error' if errors.get('adresse') else '')"
+                                              id="adresse"
+                                              name="adresse"
+                                              required="required"
+                                              rows="3"
+                                              placeholder="Votre adresse complète"
+                                              t-esc="values.get('adresse', '')"/>
+                                    <t t-if="errors.get('adresse')">
+                                        <span class="error-message">
+                                            <i class="fas fa-exclamation-circle"/>
+                                            <t t-esc="errors['adresse']"/>
+                                        </span>
+                                    </t>
+                                </div>
+
+                                <!-- Mots de passe -->
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label" for="motDePasse">
+                                            Mot de passe <span class="required">*</span>
+                                        </label>
+                                        <input type="password"
+                                               t-att-class="'form-control' + (' error' if errors.get('motDePasse') else '')"
+                                               id="motDePasse"
+                                               name="motDePasse"
+                                               required="required"
+                                               placeholder="Minimum 6 caractères"/>
+                                        <t t-if="errors.get('motDePasse')">
+                                            <span class="error-message">
+                                                <i class="fas fa-exclamation-circle"/>
+                                                <t t-esc="errors['motDePasse']"/>
+                                            </span>
+                                        </t>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label" for="confirmMotDePasse">
+                                            Confirmer le mot de passe <span class="required">*</span>
+                                        </label>
+                                        <input type="password"
+                                               t-att-class="'form-control' + (' error' if errors.get('confirmMotDePasse') else '')"
+                                               id="confirmMotDePasse"
+                                               name="confirmMotDePasse"
+                                               required="required"
+                                               placeholder="Répétez le mot de passe"/>
+                                        <t t-if="errors.get('confirmMotDePasse')">
+                                            <span class="error-message">
+                                                <i class="fas fa-exclamation-circle"/>
+                                                <t t-esc="errors['confirmMotDePasse']"/>
+                                            </span>
+                                        </t>
+                                    </div>
+                                </div>
+
+                                <!-- Boutons -->
+                                <div class="form-group text-center mt-4">
+                                    <button type="submit" class="btn-register">
+                                        <i class="fas fa-user-plus" style="margin-right: 10px;"/>
+                                        Créer mon compte
+                                    </button>
+
+                                    <!-- Lien de connexion -->
+                                    <div class="text-center">
+                                        <p style="margin-bottom: 5px;">Déjà inscrit ?</p>
+                                        <a href="/auth/client/login" class="btn-login">
+                                            Se connecter
+                                        </a>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <script>
+                        <![CDATA[
+                        // Validation en temps réel
+                        document.addEventListener('DOMContentLoaded', function() {
+                            const form = document.querySelector('form');
+                            const motDePasse = document.getElementById('motDePasse');
+                            const confirmMotDePasse = document.getElementById('confirmMotDePasse');
+
+                            // Vérification des mots de passe
+                            function checkPasswords() {
+                                if (motDePasse.value && confirmMotDePasse.value) {
+                                    if (motDePasse.value !== confirmMotDePasse.value) {
+                                        confirmMotDePasse.classList.add('error');
+                                    } else {
+                                        confirmMotDePasse.classList.remove('error');
+                                    }
+                                }
+                            }
+
+                            motDePasse.addEventListener('input', checkPasswords);
+                            confirmMotDePasse.addEventListener('input', checkPasswords);
+
+                            // Validation du téléphone
+                            const telephone = document.getElementById('telephone');
+                            telephone.addEventListener('input', function() {
+                                this.value = this.value.replace(/[^0-9]/g, '');
+                                if (this.value.length > 8) {
+                                    this.value = this.value.slice(0, 8);
+                                }
+                            });
+                        });
+                        ]]>
+                    </script>
+                </body>
+            </html>
+        </template>
+    </data>
+</odoo>

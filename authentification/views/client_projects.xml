@@ -1,0 +1,492 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Template pour la vue des projets clients -->
+        <template id="client_projects_view" name="Vue des Projets Clients">
+            <html>
+                <head>
+                    <meta charset="utf-8"/>
+                    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+                    <title t-esc="page_title or 'Mes Projets'"/>
+                    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+                    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"/>
+                    <style>
+                        * {
+                            margin: 0;
+                            padding: 0;
+                            box-sizing: border-box;
+                        }
+
+                        body {
+                            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                            min-height: 100vh;
+                            color: #333;
+                        }
+
+                        .container {
+                            max-width: 1200px;
+                            margin: 0 auto;
+                            padding: 20px;
+                        }
+
+                        .header {
+                            background: rgba(255, 255, 255, 0.95);
+                            border-radius: 15px;
+                            padding: 30px;
+                            margin-bottom: 30px;
+                            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+                            text-align: center;
+                        }
+
+                        .header h1 {
+                            color: #2c3e50;
+                            margin-bottom: 10px;
+                            font-size: 2.5rem;
+                            font-weight: 700;
+                        }
+
+                        .header p {
+                            color: #7f8c8d;
+                            font-size: 1.1rem;
+                        }
+
+                        .projects-container {
+                            background: rgba(255, 255, 255, 0.95);
+                            border-radius: 15px;
+                            padding: 30px;
+                            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+                        }
+
+                        /* Grille de projets */
+                        .projects-grid {
+                            display: grid;
+                            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+                            gap: 25px;
+                            margin-top: 20px;
+                        }
+
+                        .project-card-modern {
+                            background: #fff;
+                            border-radius: 16px;
+                            overflow: hidden;
+                            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+                            transition: all 0.3s ease;
+                            border: 1px solid #e1e8ed;
+                        }
+
+                        .project-card-modern:hover {
+                            transform: translateY(-8px);
+                            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+                        }
+
+                        /* En-tête de carte */
+                        .card-header {
+                            display: flex;
+                            align-items: center;
+                            padding: 20px;
+                            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                            color: white;
+                        }
+
+                        .project-icon {
+                            width: 50px;
+                            height: 50px;
+                            background: rgba(255, 255, 255, 0.2);
+                            border-radius: 12px;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            margin-right: 15px;
+                        }
+
+                        .project-icon i {
+                            font-size: 24px;
+                        }
+
+                        .project-meta {
+                            flex: 1;
+                        }
+
+                        .project-title {
+                            margin: 0;
+                            font-size: 1.3rem;
+                            font-weight: 600;
+                            line-height: 1.2;
+                        }
+
+                        .project-id {
+                            font-size: 0.9rem;
+                            opacity: 0.8;
+                            font-weight: 500;
+                        }
+
+                        .project-status {
+                            margin-left: 10px;
+                        }
+
+                        .status-badge {
+                            padding: 6px 12px;
+                            border-radius: 20px;
+                            font-size: 0.8rem;
+                            font-weight: 600;
+                            text-transform: uppercase;
+                            letter-spacing: 0.5px;
+                        }
+
+                        .status-brouillon { background: #6c757d; color: white; }
+                        .status-soumis { background: #17a2b8; color: white; }
+                        .status-en_etude { background: #ffc107; color: #212529; }
+                        .status-valide { background: #28a745; color: white; }
+                        .status-en_cours { background: #007bff; color: white; }
+                        .status-termine { background: #28a745; color: white; }
+                        .status-annule { background: #dc3545; color: white; }
+
+                        /* Corps de carte */
+                        .card-body {
+                            padding: 20px;
+                        }
+
+                        .project-description {
+                            color: #666;
+                            line-height: 1.6;
+                            margin-bottom: 20px;
+                            font-size: 0.95rem;
+                        }
+
+                        .project-details {
+                            display: grid;
+                            grid-template-columns: 1fr 1fr;
+                            gap: 12px;
+                            margin-bottom: 20px;
+                        }
+
+                        .detail-item {
+                            display: flex;
+                            align-items: center;
+                            font-size: 0.9rem;
+                            color: #555;
+                        }
+
+                        .detail-item i {
+                            margin-right: 8px;
+                            color: #667eea;
+                            width: 16px;
+                            text-align: center;
+                        }
+
+                        /* Barre de progression */
+                        .progress-section {
+                            margin-top: 15px;
+                        }
+
+                        .progress-label {
+                            display: flex;
+                            justify-content: space-between;
+                            margin-bottom: 8px;
+                            font-size: 0.9rem;
+                            font-weight: 500;
+                            color: #333;
+                        }
+
+                        .progress-bar {
+                            height: 8px;
+                            background: #e9ecef;
+                            border-radius: 4px;
+                            overflow: hidden;
+                        }
+
+                        .progress-fill {
+                            height: 100%;
+                            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+                            border-radius: 4px;
+                            transition: width 0.3s ease;
+                        }
+
+                        /* Pied de carte */
+                        .card-footer {
+                            padding: 15px 20px;
+                            background: #f8f9fa;
+                            display: flex;
+                            justify-content: space-between;
+                            align-items: center;
+                        }
+
+                        .action-buttons {
+                            display: flex;
+                            gap: 10px;
+                        }
+
+                        .btn {
+                            padding: 8px 16px;
+                            border-radius: 8px;
+                            text-decoration: none;
+                            font-size: 0.85rem;
+                            font-weight: 500;
+                            transition: all 0.3s ease;
+                            display: inline-flex;
+                            align-items: center;
+                            gap: 6px;
+                            border: none;
+                        }
+
+                        .btn-primary {
+                            background: #667eea;
+                            color: white;
+                        }
+
+                        .btn-primary:hover {
+                            background: #5a6fd8;
+                            color: white;
+                            transform: translateY(-1px);
+                        }
+
+                        .btn-secondary {
+                            background: #6c757d;
+                            color: white;
+                        }
+
+                        .btn-secondary:hover {
+                            background: #5a6268;
+                            color: white;
+                            transform: translateY(-1px);
+                        }
+
+                        .priority-badge {
+                            padding: 4px 10px;
+                            border-radius: 12px;
+                            font-size: 0.75rem;
+                            font-weight: 600;
+                            text-transform: uppercase;
+                        }
+
+                        .priority-basse { background: #e9ecef; color: #6c757d; }
+                        .priority-normale { background: #cce5ff; color: #0066cc; }
+                        .priority-haute { background: #fff3cd; color: #856404; }
+                        .priority-urgente { background: #f8d7da; color: #721c24; }
+
+                        .no-projects {
+                            text-align: center;
+                            padding: 60px 20px;
+                            color: #7f8c8d;
+                        }
+
+                        .no-projects i {
+                            font-size: 4rem;
+                            margin-bottom: 20px;
+                            color: #bdc3c7;
+                        }
+
+                        .back-button {
+                            position: fixed;
+                            top: 20px;
+                            left: 20px;
+                            background: rgba(255, 255, 255, 0.9);
+                            color: #2c3e50;
+                            padding: 12px 20px;
+                            border-radius: 25px;
+                            text-decoration: none;
+                            font-weight: 500;
+                            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+                            transition: all 0.3s ease;
+                            z-index: 1000;
+                        }
+
+                        .back-button:hover {
+                            background: white;
+                            color: #2c3e50;
+                            transform: translateY(-2px);
+                            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+                        }
+
+                        .error-message {
+                            background: #e74c3c;
+                            color: white;
+                            padding: 15px;
+                            border-radius: 8px;
+                            margin-bottom: 20px;
+                            text-align: center;
+                        }
+
+                        @media (max-width: 768px) {
+                            .container {
+                                padding: 10px;
+                            }
+
+                            .header h1 {
+                                font-size: 2rem;
+                            }
+
+                            .project-info {
+                                grid-template-columns: 1fr;
+                            }
+
+                            .back-button {
+                                position: relative;
+                                top: auto;
+                                left: auto;
+                                margin-bottom: 20px;
+                                display: inline-block;
+                            }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <!-- Bouton de retour -->
+                    <a href="/auth/client/login" class="back-button">
+                        <i class="fas fa-arrow-left me-2"/>
+                        Retour à la connexion
+                    </a>
+
+                    <div class="container">
+                        <!-- En-tête -->
+                        <div class="header">
+                            <h1>
+                                <i class="fas fa-project-diagram me-3"/>
+                                Mes Projets
+                            </h1>
+                            <p>Consultez et gérez vos projets en cours</p>
+                        </div>
+
+                        <!-- Contenu des projets -->
+                        <div class="projects-container">
+                            <!-- Message d'erreur si présent -->
+                            <t t-if="error">
+                                <div class="error-message">
+                                    <i class="fas fa-exclamation-triangle me-2"/>
+                                    <t t-esc="error"/>
+                                </div>
+                            </t>
+
+                            <!-- Grille de projets moderne -->
+                            <t t-if="projects">
+                                <div class="projects-grid">
+                                    <t t-foreach="projects" t-as="project">
+                                        <div class="project-card-modern">
+                                            <!-- En-tête de la carte -->
+                                            <div class="card-header">
+                                                <div class="project-icon">
+                                                    <i class="fas fa-project-diagram"/>
+                                                </div>
+                                                <div class="project-meta">
+                                                    <h3 class="project-title">
+                                                        <t t-esc="project.titre"/>
+                                                    </h3>
+                                                    <span class="project-id">
+                                                        <t t-esc="project.idProjet"/>
+                                                    </span>
+                                                </div>
+                                                <div class="project-status">
+                                                    <span t-att-class="'status-badge status-' + project.statut">
+                                                        <t t-esc="dict(project._fields['statut'].selection).get(project.statut, project.statut)"/>
+                                                    </span>
+                                                </div>
+                                            </div>
+
+                                            <!-- Corps de la carte -->
+                                            <div class="card-body">
+                                                <div class="project-description">
+                                                    <t t-if="project.description">
+                                                        <t t-esc="project.description[:120]"/>
+                                                        <t t-if="len(project.description) > 120">...</t>
+                                                    </t>
+                                                    <t t-else="">
+                                                        <em>Aucune description disponible</em>
+                                                    </t>
+                                                </div>
+
+                                                <div class="project-details">
+                                                    <div class="detail-item">
+                                                        <i class="fas fa-user"/>
+                                                        <span>
+                                                            <t t-esc="project.client_id.nom if project.client_id else 'Non défini'"/>
+                                                        </span>
+                                                    </div>
+                                                    <div class="detail-item">
+                                                        <i class="fas fa-calendar"/>
+                                                        <span>
+                                                            <t t-esc="project.dateCreation.strftime('%d/%m/%Y') if project.dateCreation else 'Non défini'"/>
+                                                        </span>
+                                                    </div>
+                                                    <div class="detail-item">
+                                                        <i class="fas fa-coins"/>
+                                                        <span>
+                                                            <t t-esc="project.budgetEstime"/> TND
+                                                        </span>
+                                                    </div>
+                                                    <div class="detail-item">
+                                                        <i class="fas fa-tag"/>
+                                                        <span>
+                                                            <t t-esc="dict(project._fields['typeProjet'].selection).get(project.typeProjet, project.typeProjet)"/>
+                                                        </span>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Barre de progression -->
+                                                <div class="progress-section">
+                                                    <div class="progress-label">
+                                                        <span>Progression</span>
+                                                        <span class="progress-value">
+                                                            <t t-esc="project.progression"/>%
+                                                        </span>
+                                                    </div>
+                                                    <div class="progress-bar">
+                                                        <div class="progress-fill" t-att-style="'width: ' + str(project.progression) + '%'"/>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- Pied de la carte -->
+                                            <div class="card-footer">
+                                                <div class="action-buttons">
+                                                    <a t-att-href="'/web#id=' + str(project.id) + '&amp;model=auth.projet&amp;view_type=form'"
+                                                       class="btn btn-primary">
+                                                        <i class="fas fa-eye"/>
+                                                        Détails
+                                                    </a>
+                                                    <a t-att-href="'/web#model=auth.projet&amp;view_type=kanban'"
+                                                       class="btn btn-secondary">
+                                                        <i class="fas fa-th-large"/>
+                                                        Kanban
+                                                    </a>
+                                                </div>
+                                                <div class="priority-indicator">
+                                                    <span t-att-class="'priority-badge priority-' + project.priorite">
+                                                        <t t-esc="dict(project._fields['priorite'].selection).get(project.priorite, project.priorite)"/>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </t>
+                                </div>
+                            </t>
+
+                            <!-- Message si aucun projet -->
+                            <t t-if="not projects and not error">
+                                <div class="no-projects">
+                                    <div class="empty-state">
+                                        <i class="fas fa-folder-open"/>
+                                        <h3>Aucun projet trouvé</h3>
+                                        <p>Vous n'avez pas encore de projets créés.</p>
+                                        <div class="empty-actions">
+                                            <a href="/web#model=auth.projet&amp;view_type=form" class="btn btn-primary">
+                                                <i class="fas fa-plus"/>
+                                                Créer un projet
+                                            </a>
+                                            <a href="/auth/client/login" class="btn btn-secondary">
+                                                <i class="fas fa-arrow-left"/>
+                                                Retour
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+
+                    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+                </body>
+            </html>
+        </template>
+    </data>
+</odoo>

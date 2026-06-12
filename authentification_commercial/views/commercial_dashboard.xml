@@ -1,0 +1,310 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <template id="commercial_dashboard" name="Tableau de bord Commercial">
+            <t t-call="authentification_commercial.commercial_layout">
+                <t t-set="json" value="__import__('json')" />
+                <div class="container-fluid mt-4">
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="card text-white" style="background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);">
+                                <div class="card-body">
+                                    <h2 class="mb-1">
+                                        <i class="fas fa-user-tie me-2"/>
+                                        Tableau de bord Commercial
+                                    </h2>
+                                    <p class="mb-0">
+                                        Bienvenue <strong t-esc="commercial.prenom"/> <strong t-esc="commercial.nom"/>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <div class="card bg-primary text-white">
+                                <div class="card-body">
+                                    <h4 class="mb-0" t-esc="stats.get('total_clients', 0)"/>
+                                    <p class="mb-0">Total Clients</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-success text-white">
+                                <div class="card-body">
+                                    <h4 class="mb-0" t-esc="stats.get('clients_actifs', 0)"/>
+                                    <p class="mb-0">Clients Actifs</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-info text-white">
+                                <div class="card-body">
+                                    <h4 class="mb-0" t-esc="stats.get('total_projets', 0)"/>
+                                    <p class="mb-0">Total Projets</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-danger text-white">
+                                <div class="card-body">
+                                    <h4 class="mb-0" t-esc="stats.get('total_offres', 0)"/>
+                                    <p class="mb-0">Total Offres</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="mb-0">Acces rapide</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-3 mb-3">
+                                            <a href="/auth/commercial/projets" class="btn btn-outline-info w-100">
+                                                <i class="fas fa-project-diagram fa-2x d-block mb-2"/>
+                                                <strong>Gestion Projets</strong>
+                                            </a>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <a href="/auth/commercial/offres" class="btn btn-outline-danger w-100">
+                                                <i class="fas fa-file-contract fa-2x d-block mb-2"/>
+                                                <strong>Gestion Offres</strong>
+                                            </a>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <a href="/auth/commercial/clients" class="btn btn-outline-primary w-100">
+                                                <i class="fas fa-users fa-2x d-block mb-2"/>
+                                                <strong>Gestion Clients</strong>
+                                            </a>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <a href="/auth/commercial/consultants" class="btn btn-outline-success w-100">
+                                                <i class="fas fa-user-graduate fa-2x d-block mb-2"/>
+                                                <strong>Consultants</strong>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="mb-0">Projets recents</h5>
+                                    <div class="debug-section">
+                                        <div class="alert alert-info p-2 mb-2">
+                                            <small>
+                                                <strong>Debug Info:</strong> 
+                                                Nombre de projets: <t t-esc="len(projets) if projets else 0"/>
+                                                <t t-if="projets">
+                                                    <br/>IDs des projets: 
+                                                    <t t-foreach="projets" t-as="p" t-sep=", ">
+                                                        <t t-esc="p.get('id', 'N/A')"/>
+                                                    </t>
+                                                </t>
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th>Nom du projet</th>
+                                                    <th>Client</th>
+                                                    <th>Budget (TND)</th>
+                                                    <th>Date debut</th>
+                                                    <th>Duree (jours)</th>
+                                                    <th>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <t t-set="projets_list" t-value="projets or []"/>
+                                                
+                                                <!-- Afficher les projets s'il y en a -->
+                                                <t t-foreach="projets_list" t-as="projet">
+                                                    <tr>
+                                                        <td><strong t-esc="projet.get('titre', 'Sans titre')"/></td>
+                                                        <td t-esc="projet.get('client_name', 'Non défini')"/>
+                                                        <td><strong t-esc="projet.get('montant_total', '0.00 TND')"/></td>
+                                                        <td t-esc="projet.get('date_debut', 'Non définie')"/>
+                                                        <td><span t-esc="projet.get('duree', '0')" class="badge bg-info"/></td>
+                                                        <td>
+                                                            <a t-att-href="'/auth/commercial/projet/' + str(projet.get('id', 0))" class="btn btn-sm btn-outline-info">
+                                                                <i class="fas fa-eye"/>
+                                                            </a>
+                                                            <a t-att-href="'/auth/commercial/creer-offre/' + str(projet.get('id', 0))" class="btn btn-sm btn-outline-success">
+                                                                <i class="fas fa-plus"/>
+                                                            </a>
+                                                        </td>
+                                                    </tr>
+                                                </t>
+                                                
+                                                <!-- Afficher un message si aucun projet n'est trouvé -->
+                                                <t t-if="not projets_list or len(projets_list) == 0">
+                                                    <tr>
+                                                        <td colspan="6" class="text-center">
+                                                            <div class="alert alert-warning">
+                                                                <i class="fa fa-exclamation-triangle me-2"></i>
+                                                                Aucun projet trouvé.
+                                                                <a href="/web#action=authentification_commercial.action_commercial_project&amp;menu_id=1" class="alert-link">
+                                                                    Créer un nouveau projet
+                                                                </a>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                </t>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="mb-0">Offres recentes</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th>ID Offre</th>
+                                                    <th>Projet</th>
+                                                    <th>Budget</th>
+                                                    <th>Etat</th>
+                                                    <th>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <t t-foreach="offres[:5]" t-as="offre">
+                                                    <tr>
+                                                        <td><span class="badge bg-info" t-esc="offre.idOffre"/></td>
+                                                        <td t-esc="offre.project_id.titre if offre.project_id else 'Non defini'"/>
+                                                        <td><strong t-esc="offre.budgetFinal"/> TND</td>
+                                                        <td><span class="badge bg-secondary" t-esc="offre.state"/></td>
+                                                        <td>
+                                                            <button type="button" class="btn btn-sm btn-outline-danger delete-offre-btn"
+                                                                    t-att-data-offre-id="offre.id"
+                                                                    t-att-data-offre-name="offre.idOffre"
+                                                                    title="Supprimer l'offre">
+                                                                <i class="fas fa-trash"></i>
+                                                            </button>
+                                                        </td>
+                                                    </tr>
+                                                </t>
+                                                <t t-if="not offres">
+                                                    <tr>
+                                                        <td colspan="5" class="text-center text-muted">
+                                                            Aucune offre creee
+                                                        </td>
+                                                    </tr>
+                                                </t>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- JavaScript pour la suppression des offres -->
+                <script>
+                    document.addEventListener('DOMContentLoaded', function() {
+                        // Gestion des boutons de suppression d'offres
+                        document.querySelectorAll('.delete-offre-btn').forEach(function(btn) {
+                            btn.addEventListener('click', function() {
+                                const offreId = this.getAttribute('data-offre-id');
+                                const offreName = this.getAttribute('data-offre-name');
+
+                                if (confirm(`Êtes-vous sûr de vouloir supprimer l'offre ${offreName} ?\n\nCette action est irréversible.`)) {
+                                    // Désactiver le bouton pendant la suppression
+                                    this.disabled = true;
+                                    this.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+
+                                    // Envoyer la requête de suppression
+                                    fetch(`/auth/commercial/supprimer-offre/${offreId}`, {
+                                        method: 'POST',
+                                        headers: {
+                                            'Content-Type': 'application/x-www-form-urlencoded',
+                                            'X-Requested-With': 'XMLHttpRequest'
+                                        },
+                                        body: 'action=delete'
+                                    })
+                                    .then(response => response.json())
+                                    .then(data => {
+                                        if (data.success) {
+                                            // Supprimer la ligne du tableau
+                                            this.closest('tr').remove();
+
+                                            // Afficher un message de succès
+                                            showNotification('Succès', `L'offre ${offreName} a été supprimée avec succès.`, 'success');
+
+                                            // Recharger la page après 2 secondes pour mettre à jour les statistiques
+                                            setTimeout(() => {
+                                                window.location.reload();
+                                            }, 2000);
+                                        } else {
+                                            // Afficher le message d'erreur
+                                            showNotification('Erreur', data.message || 'Erreur lors de la suppression de l\'offre.', 'error');
+
+                                            // Réactiver le bouton
+                                            this.disabled = false;
+                                            this.innerHTML = '<i class="fas fa-trash"></i>';
+                                        }
+                                    })
+                                    .catch(error => {
+                                        console.error('Erreur:', error);
+                                        showNotification('Erreur', 'Erreur de connexion lors de la suppression.', 'error');
+
+                                        // Réactiver le bouton
+                                        this.disabled = false;
+                                        this.innerHTML = '<i class="fas fa-trash"></i>';
+                                    });
+                                }
+                            });
+                        });
+
+                        // Fonction pour afficher les notifications
+                        function showNotification(title, message, type) {
+                            const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+                            const iconClass = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-triangle';
+
+                            const notification = document.createElement('div');
+                            notification.className = `alert ${alertClass} alert-dismissible fade show position-fixed`;
+                            notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+                            notification.innerHTML = `
+                                <i class="fas ${iconClass} me-2"></i>
+                                <strong>${title}:</strong> ${message}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            `;
+
+                            document.body.appendChild(notification);
+
+                            // Supprimer automatiquement après 5 secondes
+                            setTimeout(() => {
+                                if (notification.parentNode) {
+                                    notification.remove();
+                                }
+                            }, 5000);
+                        }
+                    });
+                </script>
+            </t>
+        </template>
+    </data>
+</odoo>

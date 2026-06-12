@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Template pour la liste des offres -->
+        <template id="commercial_offres_list" name="Liste des Offres - Commercial">
+            <t t-call="authentification_commercial.commercial_layout">
+                <div class="container-fluid mt-4">
+                    <!-- Les messages ont été supprimés et ne s'afficheront plus -->
+
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="card text-white" style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);">
+                                <div class="card-body">
+                                    <h2 class="mb-1">Gestion des Offres</h2>
+                                    <p class="mb-0">Bienvenue <strong t-esc="commercial.prenom"/> <strong t-esc="commercial.nom"/></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="mb-0">Toutes les offres</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover">
+                                            <thead class="table-dark">
+                                                <tr>
+                                                    <th>ID Offre</th>
+                                                    <th>Projet</th>
+                                                    <th>Budget</th>
+                                                    <th>Etat</th>
+                                                    <th>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <t t-foreach="offres" t-as="offre">
+                                                    <tr>
+                                                        <td><span class="badge bg-info" t-esc="offre.idOffre"/></td>
+                                                        <td t-esc="offre.project_id.titre if offre.project_id else 'Non defini'"/>
+                                                        <td><strong t-esc="offre.budgetFinal"/> TND</td>
+                                                        <td><span class="badge bg-secondary" t-esc="offre.state"/></td>
+                                                        <td>
+                                                            <button type="button" class="btn btn-sm btn-outline-danger delete-offre-btn"
+                                                                    t-att-data-offre-id="offre.id"
+                                                                    t-att-data-offre-name="offre.idOffre"
+                                                                    title="Supprimer l'offre">
+                                                                <i class="fas fa-trash"></i>
+                                                            </button>
+                                                        </td>
+                                                    </tr>
+                                                </t>
+                                                <t t-if="not offres">
+                                                    <tr>
+                                                        <td colspan="5" class="text-center text-muted py-4">
+                                                            <i class="fas fa-inbox fa-2x mb-2 d-block"/>
+                                                            <p class="mb-1">Aucune offre creee pour le moment</p>
+                                                            <small>Creez votre premiere offre a partir d'un projet</small>
+                                                        </td>
+                                                    </tr>
+                                                </t>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- JavaScript pour la suppression des offres -->
+                <script>
+                    document.addEventListener('DOMContentLoaded', function() {
+                        // Gestion des boutons de suppression d'offres
+                        document.querySelectorAll('.delete-offre-btn').forEach(function(btn) {
+                            btn.addEventListener('click', function() {
+                                const offreId = this.getAttribute('data-offre-id');
+                                const offreName = this.getAttribute('data-offre-name');
+
+                                if (confirm(`Êtes-vous sûr de vouloir supprimer l'offre ${offreName} ?\n\nCette action est irréversible.`)) {
+                                    // Désactiver le bouton pendant la suppression
+                                    this.disabled = true;
+                                    this.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+
+                                    // Envoyer la requête de suppression
+                                    fetch(`/auth/commercial/supprimer-offre/${offreId}`, {
+                                        method: 'POST',
+                                        headers: {
+                                            'Content-Type': 'application/x-www-form-urlencoded',
+                                            'X-Requested-With': 'XMLHttpRequest'
+                                        },
+                                        body: 'action=delete'
+                                    })
+                                    .then(response => response.json())
+                                    .then(data => {
+                                        if (data.success) {
+                                            // Supprimer la ligne du tableau
+                                            this.closest('tr').remove();
+
+                                            // Afficher un message de succès
+                                            showNotification('Succès', `L'offre ${offreName} a été supprimée avec succès.`, 'success');
+
+                                            // Vérifier s'il reste des offres
+                                            const remainingRows = document.querySelectorAll('tbody tr:not(.no-data)').length;
+                                            if (remainingRows === 0) {
+                                                // Ajouter une ligne "Aucune offre"
+                                                const tbody = document.querySelector('tbody');
+                                                tbody.innerHTML = `
+                                                    <tr class="no-data">
+                                                        <td colspan="5" class="text-center text-muted py-4">
+                                                            <i class="fas fa-inbox fa-2x mb-2 d-block"></i>
+                                                            Aucune offre trouvée
+                                                        </td>
+                                                    </tr>
+                                                `;
+                                            }
+                                        } else {
+                                            // Afficher le message d'erreur
+                                            showNotification('Erreur', data.message || 'Erreur lors de la suppression de l\'offre.', 'error');
+
+                                            // Réactiver le bouton
+                                            this.disabled = false;
+                                            this.innerHTML = '<i class="fas fa-trash"></i>';
+                                        }
+                                    })
+                                    .catch(error => {
+                                        console.error('Erreur:', error);
+                                        showNotification('Erreur', 'Erreur de connexion lors de la suppression.', 'error');
+
+                                        // Réactiver le bouton
+                                        this.disabled = false;
+                                        this.innerHTML = '<i class="fas fa-trash"></i>';
+                                    });
+                                }
+                            });
+                        });
+
+                        // Fonction pour afficher les notifications
+                        function showNotification(title, message, type) {
+                            const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+                            const iconClass = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-triangle';
+
+                            const notification = document.createElement('div');
+                            notification.className = `alert ${alertClass} alert-dismissible fade show position-fixed`;
+                            notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+                            notification.innerHTML = `
+                                <i class="fas ${iconClass} me-2"></i>
+                                <strong>${title}:</strong> ${message}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            `;
+
+                            document.body.appendChild(notification);
+
+                            // Supprimer automatiquement après 5 secondes
+                            setTimeout(() => {
+                                if (notification.parentNode) {
+                                    notification.remove();
+                                }
+                            }, 5000);
+                        }
+                    });
+                </script>
+            </t>
+        </template>
+    </data>
+</odoo>

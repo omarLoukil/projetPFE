@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Action pour afficher la liste des projets -->
+        <record id="action_commercial_projets_list" model="ir.actions.act_window">
+            <field name="name">Liste des Projets</field>
+            <field name="res_model">auth.projet</field>
+            <field name="view_mode">tree,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Gérez vos projets commerciaux efficacement.
+                </p>
+                <p>
+                    Cette vue vous permet de visualiser tous les projets en cours, leurs budgets et leurs durées.
+                </p>
+            </field>
+        </record>
+
+        <!-- Template pour la liste des projets -->
+        <template id="commercial_projets_list" name="Liste des Projets - Commercial">
+            <t t-call="authentification_commercial.commercial_layout">
+                <div class="container-fluid mt-4">
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="card text-white" style="background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);">
+                                <div class="card-body">
+                                    <h2 class="mb-1">Gestion des Projets</h2>
+                                    <p class="mb-0">Bienvenue <strong t-esc="commercial.prenom"/> <strong t-esc="commercial.nom"/></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="mb-0">Tous les projets</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover">
+                                            <thead class="table-dark">
+                                                <tr>
+                                                    <th>Nom du projet</th>
+                                                    <th>Client</th>
+                                                    <th>Budget (TND)</th>
+                                                    <th>Date debut</th>
+                                                    <th>Date fin</th>
+                                                    <th>Duree (jours)</th>
+                                                    <th>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <t t-foreach="projets_data" t-as="projet">
+                                                    <tr>
+                                                        <td><strong t-esc="projet.get('titre', 'Sans titre')"/></td>
+                                                        <td t-esc="projet.get('client_name', 'Non défini')"/>
+                                                        <td t-esc="projet.get('montant_total', '0.00 TND')"/>
+                                                        <td t-esc="projet.get('date_debut', 'Non définie')"/>
+                                                        <td t-esc="projet.get('date_fin', 'Non définie')"/>
+                                                        <td t-esc="str(projet.get('duree', 0)) + ' jours'"/>
+                                                        <td class="text-center">
+                                                            <a t-att-href="'/auth/commercial/projet/' + str(projet.get('id', 0))"
+                                                               class="btn btn-sm btn-outline-info me-1"
+                                                               title="Voir les détails">
+                                                                <i class="fas fa-eye"/>
+                                                            </a>
+                                                            <a t-att-href="'/auth/commercial/creer-offre/' + str(projet.get('id', 0))"
+                                                               class="btn btn-sm btn-outline-success"
+                                                               title="Créer une offre">
+                                                                <i class="fas fa-plus"/>
+                                                            </a>
+                                                        </td>
+                                                    </tr>
+                                                </t>
+                                                <t t-if="not projets">
+                                                    <tr>
+                                                        <td colspan="7" class="text-center text-muted">
+                                                            Aucun projet enregistre
+                                                        </td>
+                                                    </tr>
+                                                </t>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </template>
+
+
+        <!-- Template pour le detail d'un projet -->
+        <template id="commercial_projet_detail" name="Detail Projet - Commercial">
+            <t t-call="authentification_commercial.commercial_layout">
+                <div class="container-fluid mt-4">
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="card text-white" style="background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);">
+                                <div class="card-body">
+                                    <h2 class="mb-1">Detail du Projet</h2>
+                                    <p class="mb-0"><strong t-esc="projet.titre"/></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="mb-0">Informations du projet</h5>
+                                </div>
+                                <div class="card-body">
+                                    <table class="table table-borderless">
+                                        <tr>
+                                            <td><strong>Nom :</strong></td>
+                                            <td t-esc="projet.titre"/>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Client :</strong></td>
+                                            <td t-esc="(projet.client_id.prenom or '') + ' ' + (projet.client_id.nom or '') if projet.client_id else 'Non défini'"/>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Budget :</strong></td>
+                                            <td><strong t-esc="projet.budget"/> TND</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Date debut :</strong></td>
+                                            <td t-esc="projet.dateDebut or 'Non definie'"/>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Date fin :</strong></td>
+                                            <td t-esc="projet.dateFin or 'Non definie'"/>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Duree :</strong></td>
+                                            <td><t t-esc="projet.duree or '0'"/> jours</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Type :</strong></td>
+                                            <td><span class="badge bg-secondary" t-esc="projet.typeProjet"/></td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="mb-0">Actions</h5>
+                                </div>
+                                <div class="card-body">
+                                    <a t-att-href="'/auth/commercial/creer-offre/' + str(projet.id)" class="btn btn-success w-100 mb-2">
+                                        <i class="fas fa-plus me-2"/>
+                                        Creer une offre
+                                    </a>
+                                    <a href="/auth/commercial/projets" class="btn btn-secondary w-100">
+                                        <i class="fas fa-arrow-left me-2"/>
+                                        Retour a la liste
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </template>
+    </data>
+</odoo>

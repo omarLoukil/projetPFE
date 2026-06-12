@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- Catégorie de sécurité pour les commerciaux -->
+        <record id="module_category_commercial" model="ir.module.category">
+            <field name="name">Commercial/Expert</field>
+            <field name="description">Gestion des droits pour les commerciaux et experts</field>
+            <field name="sequence">10</field>
+        </record>
+
+        <!-- Groupe Commercial Utilisateur -->
+        <record id="group_commercial_user" model="res.groups">
+            <field name="name">Commercial / Utilisateur</field>
+            <field name="category_id" ref="base.module_category_website_website"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="comment">Droits de base pour les commerciaux</field>
+        </record>
+
+        <!-- Groupe Commercial Manager -->
+        <record id="group_commercial_manager" model="res.groups">
+            <field name="name">Commercial / Manager</field>
+            <field name="category_id" ref="base.module_category_website_website"/>
+            <field name="implied_ids" eval="[(4, ref('group_commercial_user')), (4, ref('base.group_system'))]"/>
+            <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+            <field name="comment">Droits de gestion pour les managers commerciaux</field>
+        </record>
+
+        <!-- Groupe Commercial Administrateur -->
+        <record id="group_commercial_admin" model="res.groups">
+            <field name="name">Commercial / Administrateur</field>
+            <field name="category_id" ref="module_category_commercial"/>
+            <field name="implied_ids" eval="[(4, ref('group_commercial_manager')), (4, ref('base.group_system'))]"/>
+            <field name="comment">Droits administrateur complets pour les commerciaux</field>
+        </record>
+
+        <!-- Règles de sécurité pour les commerciaux -->
+
+        <!-- Les règles pour clients et consultants seront ajoutées après installation des modules -->
+
+        <!-- Règle : Les commerciaux peuvent gérer leur propre profil -->
+        <record id="commercial_self_rule" model="ir.rule">
+            <field name="name">Commercial: Gestion de son propre profil</field>
+            <field name="model_id" ref="model_auth_commercial"/>
+            <field name="domain_force">[('user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_commercial_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Règle : Les managers peuvent voir tous les commerciaux -->
+        <record id="commercial_manager_all_rule" model="ir.rule">
+            <field name="name">Commercial Manager: Accès à tous les commerciaux</field>
+            <field name="model_id" ref="model_auth_commercial"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_commercial_manager'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <!-- Actions de menu pour les commerciaux -->
+
+        <!-- Action pour voir tous les clients -->
+        <record id="action_commercial_clients" model="ir.actions.act_window">
+            <field name="name">Gestion des Clients</field>
+            <field name="res_model">auth.client</field>
+            <field name="view_mode">tree,form</field>
+            <field name="domain">[]</field>
+            <field name="context">{}</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Gérez tous les clients de l'entreprise
+                </p>
+                <p>
+                    En tant que commercial, vous avez accès à tous les clients enregistrés.
+                </p>
+            </field>
+        </record>
+
+        <!-- Action pour voir tous les consultants -->
+        <!-- Commenté car le modèle auth.consultant n'existe pas -->
+        <!--
+        <record id="action_commercial_consultants" model="ir.actions.act_window">
+            <field name="name">Gestion des Consultants</field>
+            <field name="res_model">auth.consultant</field>
+            <field name="view_mode">tree,form</field>
+            <field name="domain">[]</field>
+            <field name="context">{}</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Gérez tous les consultants disponibles
+                </p>
+                <p>
+                    Consultez la liste des consultants, leur spécialité et leur disponibilité.
+                </p>
+            </field>
+        </record>
+        -->
+
+        <!-- Menu principal Commercial -->
+        <menuitem id="menu_commercial_main"
+                  name="Commercial"
+                  sequence="10"
+                  groups="group_commercial_user"/>
+
+        <!-- Sous-menu Clients -->
+        <menuitem id="menu_commercial_clients"
+                  name="Clients"
+                  parent="menu_commercial_main"
+                  action="action_commercial_clients"
+                  sequence="10"
+                  groups="group_commercial_user"/>
+
+        <!-- Sous-menu Consultants - Désactivé car l'action n'existe plus -->
+        <!--
+        <menuitem id="menu_commercial_consultants"
+                  name="Consultants"
+                  parent="menu_commercial_main"
+                  action="action_commercial_consultants"
+                  sequence="20"
+                  groups="group_commercial_user"/>
+        -->
+
+        <!-- Sous-menu Tableau de bord -->
+        <menuitem id="menu_commercial_dashboard"
+                  name="Tableau de bord"
+                  parent="menu_commercial_main"
+                  sequence="5"
+                  groups="group_commercial_user"/>
+
+    </data>
+</odoo>

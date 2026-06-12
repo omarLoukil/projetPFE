@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Vue en arborescence des offres commerciales -->
+        <record id="view_commercial_offre_tree" model="ir.ui.view">
+            <field name="name">commercial.offre.tree</field>
+            <field name="model">commercial.offre</field>
+            <field name="arch" type="xml">
+                <tree string="Offres Commerciales">
+                    <field name="idOffre"/>
+                    <field name="project_id"/>
+                    <field name="client_id"/>
+                    <field name="montant_total" string="Montant Total (TND)"/>
+                    <field name="state"/>
+                    <field name="dateCreation"/>
+                    <field name="dateExpiration"/>
+                </tree>
+            </field>
+        </record>
+
+        <!-- Formulaire d'offre commerciale -->
+        <record id="view_commercial_offre_form" model="ir.ui.view">
+            <field name="name">commercial.offre.form</field>
+            <field name="model">commercial.offre</field>
+            <field name="arch" type="xml">
+                <form string="Offre Commerciale">
+                    <header>
+                        <button name="action_send" string="Envoyer" type="object" class="btn-primary" attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+                        <button name="action_accept" string="Accepter" type="object" class="btn-success" attrs="{'invisible': [('state', '!=', 'sent')]}"/>
+                        <button name="action_reject" string="Rejeter" type="object" class="btn-danger" attrs="{'invisible': [('state', 'not in', ['draft', 'sent'])]}"/>
+                        <field name="state" widget="statusbar" statusbar_visible="draft,sent,accepted,done,rejected,expired"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <!-- Bouton d'impression supprimé car non implémenté -->
+                        </div>
+                        <div class="oe_title">
+                            <h1>
+                                <field name="idOffre" readonly="1"/>
+                            </h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="project_id" required="1"/>
+                                <field name="client_id" required="1"/>
+                                <field name="commercial_id" required="1"/>
+                                <field name="consultant_id"/>
+                            </group>
+                            <group>
+                                <field name="typeOffre" required="1"/>
+                                <field name="dateCreation" required="1"/>
+                                <field name="dateExpiration" required="1"/>
+                                <field name="duree" string="Durée (jours)" required="1"/>
+                                <field name="budgetFinal" string="Budget Final (TND)" required="1"/>
+                                <field name="montant_total" string="Montant Total (TND)" readonly="1"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Description">
+                                <field name="description" placeholder="Description détaillée de l'offre..."/>
+                            </page>
+                            <page string="Lignes de Service">
+                                <field name="line_ids">
+                                    <tree editable="bottom">
+                                        <field name="service_id" required="1"/>
+                                        <field name="name" string="Description"/>
+                                        <field name="quantity" string="Quantité"/>
+                                        <field name="price_unit" string="Prix Unitaire"/>
+                                        <field name="subtotal" string="Sous-total" readonly="1"/>
+                                    </tree>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <!-- Recherche d'offres commerciales -->
+        <record id="view_commercial_offre_search" model="ir.ui.view">
+            <field name="name">commercial.offre.search</field>
+            <field name="model">commercial.offre</field>
+            <field name="arch" type="xml">
+                <search string="Rechercher des offres">
+                    <field name="idOffre"/>
+                    <field name="project_id"/>
+                    <field name="client_id"/>
+                    <field name="commercial_id"/>
+                    <filter string="Brouillons" name="draft" domain="[('state', '=', 'draft')]"/>
+                    <filter string="Envoyées" name="sent" domain="[('state', '=', 'sent')]"/>
+                    <filter string="Acceptées" name="accepted" domain="[('state', '=', 'accepted')]"/>
+                    <filter string="Terminées" name="done" domain="[('state', '=', 'done')]"/>
+                    <filter string="Rejetées" name="rejected" domain="[('state', '=', 'rejected')]"/>
+                    <filter string="Expirées" name="expired" domain="[('dateExpiration', '&lt;', context_today().strftime('%Y-%m-%d')), ('state', 'not in', ['done', 'cancel'])]"/>
+                    <group expand="0" string="Grouper par">
+                        <filter string="Commercial" name="group_by_commercial" context="{'group_by':'commercial_id'}"/>
+                        <filter string="Client" name="group_by_client" context="{'group_by':'client_id'}"/>
+                        <filter string="Type d'offre" name="group_by_type" context="{'group_by':'typeOffre'}"/>
+                        <filter string="État" name="group_by_state" context="{'group_by':'state'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <!-- Actions et menus -->
+        <record id="action_commercial_offre" model="ir.actions.act_window">
+            <field name="name">Offres Commerciales</field>
+            <field name="res_model">commercial.offre</field>
+            <field name="view_mode">tree,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Créez votre première offre commerciale
+                </p>
+            </field>
+        </record>
+    </data>
+</odoo>

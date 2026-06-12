@@ -1,0 +1,290 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Vue liste des projets -->
+        <record id="view_auth_projet_tree" model="ir.ui.view">
+            <field name="name">auth.projet.tree</field>
+            <field name="model">auth.projet</field>
+            <field name="arch" type="xml">
+                <tree string="Projets" decoration-info="priorite=='urgente'" decoration-warning="priorite=='normale'" decoration-muted="active==False">
+                    <field name="idProjet"/>
+                    <field name="titre"/>
+                    <field name="client_id"/>
+                    <field name="typeProjet"/>
+                    <field name="secteurSociete"/>
+                    <field name="priorite"/>
+                    <field name="dateCreation"/>
+                    <field name="budget"/>
+                    <field name="dateDebut"/>
+                    <field name="dateFin"/>
+                    <field name="active"/>
+                </tree>
+            </field>
+        </record>
+
+        <!-- Vue formulaire des projets -->
+        <record id="view_auth_projet_form" model="ir.ui.view">
+            <field name="name">auth.projet.form</field>
+            <field name="model">auth.projet</field>
+            <field name="arch" type="xml">
+                <form string="Projet">
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <div class="oe_stat_button" icon="fa-calendar">
+                                <div class="o_field_widget o_stat_info">
+                                    <span class="o_stat_value">
+                                        <field name="dureeRestante"/>
+                                    </span>
+                                    <span class="o_stat_text">Jours restants</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="oe_title">
+                            <h1>
+                                <field name="titre" placeholder="Titre du projet"/>
+                            </h1>
+                            <h2>
+                                <field name="idProjet" readonly="1"/>
+                            </h2>
+                        </div>
+
+                        <group>
+                            <group name="info_generale">
+                                <field name="client_id"/>
+                                <field name="typeProjet"/>
+                                <field name="secteurSociete"/>
+                                <field name="priorite"/>
+                                <field name="state" widget="statusbar" statusbar_visible="brouillon,en_attente,en_cours,termine,annule"/>
+                                <field name="active"/>
+                            </group>
+                            <group name="dates_budget">
+                                <field name="dateCreation"/>
+                                <field name="dateDebut"/>
+                                <field name="dateFin"/>
+                                <field name="duree"/>
+                                <field name="dureeRestante" attrs="{'invisible': [('dateFin', '=', False)]}" options="{'no_open': True}"/>
+                                <field name="budget" attrs="{'invisible': [('budget_total', '>', 0)]}"/>
+                                <field name="budget_total"/>
+                                <field name="budgetEstime"/>
+                                <field name="budgetFinal"/>
+                            </group>
+                        </group>
+
+                        <notebook>
+                            <page string="Description" name="description">
+                                <group>
+                                    <field name="description" nolabel="1" placeholder="Description détaillée du projet..."/>
+                                </group>
+                            </page>
+                            <page string="Objectifs" name="objectifs">
+                                <group>
+                                    <field name="objectifs" nolabel="1" placeholder="Objectifs principaux du projet..."/>
+                                </group>
+                            </page>
+                            <page string="Technologies" name="technologies">
+                                <group>
+                                    <field name="technologies" nolabel="1" placeholder="Technologies et outils souhaités..."/>
+                                </group>
+                            </page>
+                            <page string="Contraintes" name="contraintes">
+                                <group>
+                                    <field name="contraintes" nolabel="1" placeholder="Contraintes techniques, budgétaires ou temporelles..."/>
+                                </group>
+                            </page>
+                            <page string="Besoins" name="besoins">
+                                <field name="besoin_ids">
+                                    <tree editable="bottom">
+                                        <field name="sequence" widget="handle"/>
+                                        <field name="description"/>
+                                        <field name="dateDebut"/>
+                                        <field name="dateFin"/>
+                                        <field name="budget"/>
+                                    </tree>
+                                </field>
+                            </page>
+                            <page string="Notes" name="notes">
+                                <group>
+                                    <field name="notes" nolabel="1" placeholder="Notes internes pour le suivi..."/>
+                                    <field name="dateModification" readonly="1"/>
+                                </group>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <!-- Chatter temporairement désactivé -->
+                    <!--
+                    <div class="oe_chatter">
+                        <field name="message_follower_ids"/>
+                        <field name="activity_ids"/>
+                        <field name="message_ids"/>
+                    </div>
+                    -->
+                </form>
+            </field>
+        </record>
+
+        <!-- Vue kanban des projets -->
+        <record id="view_auth_projet_kanban" model="ir.ui.view">
+            <field name="name">auth.projet.kanban</field>
+            <field name="model">auth.projet</field>
+            <field name="arch" type="xml">
+                <kanban default_group_by="priorite" class="o_kanban_small_column">
+                    <field name="idProjet"/>
+                    <field name="titre"/>
+                    <field name="client_id"/>
+                    <field name="typeProjet"/>
+                    <field name="secteurSociete"/>
+                    <field name="priorite"/>
+                    <field name="budget"/>
+                    <field name="dateDebut"/>
+                    <field name="dateFin"/>
+                    <templates>
+                        <t t-name="kanban-box">
+                            <div class="oe_kanban_card oe_kanban_global_click">
+                                <div class="oe_kanban_content">
+                                    <div class="o_kanban_record_top">
+                                        <div class="o_kanban_record_headings">
+                                            <strong class="o_kanban_record_title">
+                                                <field name="titre"/>
+                                            </strong>
+                                            <small class="o_kanban_record_subtitle text-muted">
+                                                <field name="idProjet"/>
+                                            </small>
+                                        </div>
+                                        <div class="o_kanban_manage_button_section">
+                                            <a class="o_kanban_manage_toggle_button" href="#">
+                                                <i class="fa fa-ellipsis-v" role="img" aria-label="Manage" title="Manage"/>
+                                            </a>
+                                        </div>
+                                    </div>
+                                    <div class="o_kanban_record_body">
+                                        <div class="o_kanban_tags_section">
+                                            <span class="badge badge-pill" t-att-class="'badge-' + (record.priorite.raw_value == 'urgente' and 'danger' or record.priorite.raw_value == 'haute' and 'warning' or 'info')">
+                                                <field name="priorite"/>
+                                            </span>
+                                            <span class="badge badge-pill badge-secondary">
+                                                <field name="typeProjet"/>
+                                            </span>
+                                            <span class="badge badge-pill badge-info">
+                                                <field name="secteurSociete"/>
+                                            </span>
+                                        </div>
+                                        <div class="o_kanban_record_bottom">
+                                            <div class="oe_kanban_bottom_left">
+                                                <field name="client_id"/>
+                                            </div>
+                                            <div class="oe_kanban_bottom_right">
+                                                <div class="o_kanban_inline_block">
+                                                    <field name="budget" widget="monetary"/>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="o_kanban_record_bottom">
+                                            <div class="oe_kanban_bottom_left">
+                                                <div class="o_kanban_inline_block">
+                                                    <field name="dateDebut"/> - <field name="dateFin"/>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </templates>
+                </kanban>
+            </field>
+        </record>
+
+        <!-- Vue recherche des projets -->
+        <record id="view_auth_projet_search" model="ir.ui.view">
+            <field name="name">auth.projet.search</field>
+            <field name="model">auth.projet</field>
+            <field name="arch" type="xml">
+                <search string="Rechercher Projets">
+                    <field name="titre" string="Titre"/>
+                    <field name="idProjet" string="ID Projet"/>
+                    <field name="client_id" string="Client"/>
+                    <field name="typeProjet" string="Type"/>
+                    <separator/>
+                    <filter string="Mes Projets" name="mes_projets" domain="[('client_id.user_id', '=', uid)]"/>
+                    <filter string="Projets Actifs" name="actifs" domain="[('active', '=', True)]"/>
+                    <filter string="Projets avec Budget" name="avec_budget" domain="[('budget', '>', 0)]"/>
+                    <filter string="Projets en Cours" name="en_cours" domain="[('dateDebut', '&lt;=', context_today()), ('dateFin', '&gt;=', context_today())]"/>
+                    <separator/>
+                    <filter string="Priorité Urgente" name="priorite_urgente" domain="[('priorite', '=', 'urgente')]"/>
+                    <separator/>
+                    <group expand="0" string="Grouper par">
+                        <filter string="Client" name="group_client" context="{'group_by': 'client_id'}"/>
+                        <filter string="Type" name="group_type" context="{'group_by': 'typeProjet'}"/>
+                        <filter string="Priorité" name="group_priorite" context="{'group_by': 'priorite'}"/>
+                        <filter string="Date de création" name="group_date" context="{'group_by': 'dateCreation'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <!-- Action pour les projets -->
+        <record id="action_auth_projet" model="ir.actions.act_window">
+            <field name="name">Projets</field>
+            <field name="res_model">auth.projet</field>
+            <field name="view_mode">kanban,tree,form</field>
+            <field name="search_view_id" ref="view_auth_projet_search"/>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Créer votre premier projet !
+                </p>
+                <p>
+                    Gérez les projets de vos clients avec un suivi complet des besoins, budget et planning.
+                </p>
+            </field>
+        </record>
+
+        <!-- Vues pour les besoins -->
+        <record id="view_auth_projet_besoin_tree" model="ir.ui.view">
+            <field name="name">auth.projet.besoin.tree</field>
+            <field name="model">auth.projet.besoin</field>
+            <field name="arch" type="xml">
+                <tree string="Besoins" editable="bottom">
+                    <field name="sequence" widget="handle"/>
+                    <field name="projet_id"/>
+                    <field name="description"/>
+                    <field name="dateDebut"/>
+                    <field name="dateFin"/>
+                    <field name="budget"/>
+                    <field name="active"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="view_auth_projet_besoin_form" model="ir.ui.view">
+            <field name="name">auth.projet.besoin.form</field>
+            <field name="model">auth.projet.besoin</field>
+            <field name="arch" type="xml">
+                <form string="Besoin">
+                    <sheet>
+                        <group>
+                            <field name="projet_id"/>
+                            <field name="sequence"/>
+                            <field name="active"/>
+                        </group>
+                        <group>
+                            <field name="description" placeholder="Description détaillée du besoin..."/>
+                        </group>
+                        <group>
+                            <group name="dates">
+                                <field name="dateDebut"/>
+                                <field name="dateFin"/>
+                            </group>
+                            <group name="budget">
+                                <field name="budget"/>
+                            </group>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <!-- Menu pour les projets -->
+        <menuitem id="menu_auth_projet" name="Projets" action="action_auth_projet" sequence="20"/>
+    </data>
+</odoo>

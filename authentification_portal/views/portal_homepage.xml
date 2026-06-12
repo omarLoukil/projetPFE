@@ -1,0 +1,341 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Page d'accueil du portail avec table et onglets -->
+        <template id="portal_homepage" name="Portail d'Authentification">
+            <t t-call="authentification_portal.portal_layout">
+                <div class="hero-section">
+                    <div class="container">
+                        <div class="hero-content">
+                            <h1 class="hero-title">Bienvenue sur le Portail d'Authentification</h1>
+                            <p class="hero-subtitle">Choisissez votre type de connexion pour accéder à votre espace personnalisé</p>
+                        </div>
+
+                        <!-- Boutons de connexion en haut -->
+                        <div class="connection-buttons">
+                            <button class="connection-btn" onclick="showCard('client'); console.log('Client clicked');" data-type="client" type="button">
+                                <i class="fas fa-user me-2"/>
+                                Connexion Client
+                            </button>
+                            <button class="connection-btn active" onclick="showCard('commercial'); console.log('Commercial clicked');" data-type="commercial" type="button">
+                                <i class="fas fa-user-tie me-2"/>
+                                Connexion Commercial
+                            </button>
+                            <button class="connection-btn" onclick="showCard('consultant'); console.log('Consultant clicked');" data-type="consultant" type="button">
+                                <i class="fas fa-user-graduate me-2"/>
+                                Connexion Consultant
+                            </button>
+                        </div>
+
+                        <!-- Table/Carte principale (Commercial par défaut) -->
+                        <div class="auth-table-container">
+                            <!-- Contenu Commercial (par défaut) -->
+                            <div id="commercial-content" class="auth-content active">
+                                <div class="auth-table">
+                                    <div class="auth-table-header">
+                                        <div class="auth-table-icon commercial-icon">
+                                            <i class="fas fa-user-tie"/>
+                                        </div>
+                                        <h2 class="auth-table-title">Commercial</h2>
+                                        <p class="auth-table-subtitle">Interface d'administration et de gestion</p>
+                                    </div>
+                                    <div class="auth-table-body">
+                                        <div class="auth-table-description">
+                                            <p>Accédez à l'interface d'administration pour superviser les clients et projets avec des privilèges complets.</p>
+                                        </div>
+                                        <div class="auth-table-features">
+                                            <div class="feature-row">
+                                                <i class="fas fa-check-circle text-success"/>
+                                                <span>Gestion administrative complète</span>
+                                            </div>
+                                            <div class="feature-row">
+                                                <i class="fas fa-check-circle text-success"/>
+                                                <span>Supervision de tous les clients</span>
+                                            </div>
+                                            <div class="feature-row">
+                                                <i class="fas fa-check-circle text-success"/>
+                                                <span>Tableau de bord avancé</span>
+                                            </div>
+                                            <div class="feature-row">
+                                                <i class="fas fa-check-circle text-success"/>
+                                                <span>Privilèges administrateur</span>
+                                            </div>
+                                        </div>
+                                        <div class="auth-table-actions">
+                                            <a href="/auth/commercial/login" class="auth-table-button btn-commercial-login">
+                                                <i class="fas fa-shield-alt me-2"/>
+                                                Accès Administrateur
+                                            </a>
+                                            <a href="/auth/commercial/register" class="auth-table-button btn-commercial-register">
+                                                <i class="fas fa-user-plus me-2"/>
+                                                S'inscrire comme Commercial
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Contenu Client (caché par défaut) -->
+                            <div id="client-content" class="auth-content">
+                                <div class="auth-table">
+                                    <div class="auth-table-header">
+                                        <div class="auth-table-icon client-icon">
+                                            <i class="fas fa-user"/>
+                                        </div>
+                                        <h2 class="auth-table-title">Client</h2>
+                                        <p class="auth-table-subtitle">Espace client personnalisé</p>
+                                    </div>
+                                    <div class="auth-table-body">
+                                        <div class="auth-table-description">
+                                            <p>Accédez à votre espace client pour gérer vos projets et suivre vos demandes de services.</p>
+                                        </div>
+                                        <div class="auth-table-features">
+                                            <div class="feature-row">
+                                                <i class="fas fa-check-circle text-success"/>
+                                                <span>Gestion de vos projets</span>
+                                            </div>
+                                            <div class="feature-row">
+                                                <i class="fas fa-check-circle text-success"/>
+                                                <span>Suivi des demandes</span>
+                                            </div>
+                                            <div class="feature-row">
+                                                <i class="fas fa-check-circle text-success"/>
+                                                <span>Historique complet</span>
+                                            </div>
+                                            <div class="feature-row">
+                                                <i class="fas fa-check-circle text-success"/>
+                                                <span>Interface intuitive</span>
+                                            </div>
+                                        </div>
+                                        <div class="auth-table-actions">
+                                            <a href="/auth/client/login" class="auth-table-button btn-client-login">
+                                                <i class="fas fa-sign-in-alt me-2"/>
+                                                Se connecter
+                                            </a>
+                                            <a href="/auth/client/register" class="auth-table-button btn-client-register">
+                                                <i class="fas fa-user-plus me-2"/>
+                                                Créer un compte
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Contenu Consultant (caché par défaut) -->
+                            <div id="consultant-content" class="auth-content">
+                                <div class="auth-table">
+                                    <div class="auth-table-header">
+                                        <div class="auth-table-icon consultant-icon">
+                                            <i class="fas fa-user-graduate"/>
+                                        </div>
+                                        <h2 class="auth-table-title">Consultant</h2>
+                                        <p class="auth-table-subtitle">Réseau d'experts spécialisés</p>
+                                    </div>
+                                    <div class="auth-table-body">
+                                        <div class="auth-table-description">
+                                            <p>Rejoignez notre réseau d'experts et offrez vos services spécialisés à nos clients.</p>
+                                        </div>
+                                        <div class="auth-table-features">
+                                            <div class="feature-row">
+                                                <i class="fas fa-check-circle text-success"/>
+                                                <span>Validation d'offres</span>
+                                            </div>
+                                            <div class="feature-row">
+                                                <i class="fas fa-check-circle text-success"/>
+                                                <span>Gestion de votre expertise</span>
+                                            </div>
+                                            <div class="feature-row">
+                                                <i class="fas fa-check-circle text-success"/>
+                                                <span>Suivi des missions</span>
+                                            </div>
+                                            <div class="feature-row">
+                                                <i class="fas fa-check-circle text-success"/>
+                                                <span>Réseau professionnel</span>
+                                            </div>
+                                        </div>
+                                        <div class="auth-table-actions">
+                                            <a href="/auth/consultant/login" class="auth-table-button btn-consultant-login">
+                                                <i class="fas fa-graduation-cap me-2"/>
+                                                Espace Expert
+                                            </a>
+                                            <a href="/auth/consultant/register" class="auth-table-button btn-consultant-register">
+                                                <i class="fas fa-user-plus me-2"/>
+                                                Rejoindre le réseau
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Script JavaScript pour le portail d'authentification -->
+                        <script>
+                            document.addEventListener('DOMContentLoaded', function() {
+                                // Initialisation : Commercial affiché par défaut
+                                initializePortal();
+                            });
+
+                            function initializePortal() {
+                                // S'assurer que Commercial est affiché par défaut
+                                const commercialContent = document.getElementById('commercial-content');
+                                if (commercialContent) {
+                                    commercialContent.classList.add('active');
+                                }
+
+                                // Masquer les autres contenus
+                                const clientContent = document.getElementById('client-content');
+                                const consultantContent = document.getElementById('consultant-content');
+
+                                if (clientContent) clientContent.classList.remove('active');
+                                if (consultantContent) consultantContent.classList.remove('active');
+
+                                // Retirer la classe active de tous les onglets
+                                document.querySelectorAll('.auth-tab').forEach(tab => {
+                                    tab.classList.remove('active');
+                                });
+                            }
+
+                            function showCard(type) {
+                                console.log('Showing card for:', type); // Debug
+
+                                // Masquer tous les contenus
+                                document.querySelectorAll('.auth-content').forEach(content => {
+                                    content.classList.remove('active');
+                                });
+
+                                // Retirer la classe active de tous les boutons
+                                document.querySelectorAll('.connection-btn').forEach(btn => {
+                                    btn.classList.remove('active');
+                                });
+
+                                // Afficher le contenu sélectionné
+                                const targetContent = document.getElementById(type + '-content');
+                                if (targetContent) {
+                                    targetContent.classList.add('active');
+                                    console.log('Card shown for:', type); // Debug
+                                }
+
+                                // Activer le bouton sélectionné
+                                const targetBtn = document.querySelector('[data-type="' + type + '"]');
+                                if (targetBtn) {
+                                    targetBtn.classList.add('active');
+                                }
+
+                                // Animation de transition douce
+                                const container = document.querySelector('.auth-table-container');
+                                if (container) {
+                                    container.style.opacity = '0.7';
+                                    setTimeout(() => {
+                                        container.style.opacity = '1';
+                                    }, 150);
+                                }
+                            }
+
+                            // Fonction de compatibilité
+                            function switchAuthType(type) {
+                                showCard(type);
+                            }
+
+                            function returnToCommercial() {
+                                // Masquer tous les contenus
+                                document.querySelectorAll('.auth-content').forEach(content => {
+                                    content.classList.remove('active');
+                                });
+
+                                // Retirer la classe active de tous les onglets
+                                document.querySelectorAll('.auth-tab').forEach(tab => {
+                                    tab.classList.remove('active');
+                                });
+
+                                // Afficher Commercial
+                                const commercialContent = document.getElementById('commercial-content');
+                                if (commercialContent) {
+                                    commercialContent.classList.add('active');
+                                }
+                            }
+
+                            // Rendre les fonctions disponibles globalement
+                            window.showCard = showCard;
+                            window.switchAuthType = switchAuthType;
+                            window.returnToCommercial = returnToCommercial;
+                        </script>
+                    </div>
+                </div>
+
+                <!-- Section informations -->
+                <section class="info-section">
+                    <div class="container">
+                        <div class="row justify-content-center">
+                            <div class="col-lg-8 text-center">
+                                <h2 class="section-title">Pourquoi choisir notre plateforme ?</h2>
+                                <div class="row g-4 mt-4">
+                                    <div class="col-md-4">
+                                        <div class="info-item">
+                                            <i class="fas fa-lock fa-2x text-primary mb-3"/>
+                                            <h5>Sécurisé</h5>
+                                            <p>Authentification sécurisée avec chiffrement des mots de passe</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="info-item">
+                                            <i class="fas fa-users fa-2x text-primary mb-3"/>
+                                            <h5>Multi-rôles</h5>
+                                            <p>Interfaces adaptées selon votre profil utilisateur</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="info-item">
+                                            <i class="fas fa-mobile-alt fa-2x text-primary mb-3"/>
+                                            <h5>Responsive</h5>
+                                            <p>Accessible sur tous vos appareils</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </t>
+        </template>
+
+        <!-- Page de contact -->
+        <template id="contact_page" name="Contact">
+            <t t-call="authentification_portal.portal_layout">
+                <section class="contact-section">
+                    <div class="container">
+                        <div class="row justify-content-center">
+                            <div class="col-lg-8">
+                                <div class="text-center mb-5">
+                                    <h1>Contactez-nous</h1>
+                                    <p class="lead">Nous sommes là pour vous aider</p>
+                                </div>
+
+                                <div class="row g-4">
+                                    <div class="col-md-6">
+                                        <div class="contact-info">
+                                            <h4><i class="fas fa-envelope text-primary me-2"/>Email</h4>
+                                            <p>info@yourcompany.example.com</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="contact-info">
+                                            <h4><i class="fas fa-phone text-primary me-2"/>Téléphone</h4>
+                                            <p>+1 555-555-5555</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="text-center mt-5">
+                                    <a href="/" class="btn btn-primary">
+                                        <i class="fas fa-home me-2"/>
+                                        Retour à l'accueil
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </t>
+        </template>
+    </data>
+</odoo>

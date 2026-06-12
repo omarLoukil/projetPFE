@@ -1,0 +1,13 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_auth_client_user,auth.client.user,model_auth_client,base.group_user,1,1,1,1
+access_auth_client_portal,auth.client.portal,model_auth_client,base.group_portal,1,1,1,1
+access_auth_client_public,auth.client.public,model_auth_client,,1,1,1,1
+access_auth_projet_user,auth.projet.user,model_auth_projet,base.group_user,1,1,1,1
+access_auth_projet_portal,auth.projet.portal,model_auth_projet,base.group_portal,1,1,1,1
+access_auth_projet_public,auth.projet.public,model_auth_projet,,1,1,1,1
+access_auth_projet_besoin_user,auth.projet.besoin.user,model_auth_projet_besoin,base.group_user,1,1,1,1
+access_auth_projet_besoin_portal,auth.projet.besoin.portal,model_auth_projet_besoin,base.group_portal,1,1,1,1
+access_auth_projet_besoin_public,auth.projet.besoin.public,model_auth_projet_besoin,,1,1,1,1
+access_consultant_offre_validee_user,consultant.offre.validee.user,model_consultant_offre_validee,base.group_user,1,1,1,1
+access_consultant_offre_validee_portal,consultant.offre.validee.portal,model_consultant_offre_validee,base.group_portal,1,1,1,1
+access_consultant_offre_validee_public,consultant.offre.validee.public,model_consultant_offre_validee,,1,1,1,1

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Action pour la gestion des offres commerciales -->
+    <record id="action_commercial_offre" model="ir.actions.act_window">
+        <field name="name">Offres Commerciales</field>
+        <field name="res_model">commercial.offre</field>
+        <field name="view_mode">tree,form,calendar,pivot,graph</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Créez votre première offre commerciale
+            </p>
+        </field>
+    </record>
+
+    <!-- Action pour la gestion des services -->
+    <record id="action_commercial_service" model="ir.actions.act_window">
+        <field name="name">Services Commerciaux</field>
+        <field name="res_model">service.commercial</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Créez votre premier service commercial
+            </p>
+        </field>
+    </record>
+
+    <!-- Action pour le tableau de bord commercial -->
+    <record id="action_commercial_dashboard" model="ir.actions.act_window">
+        <field name="name">Tableau de Bord Commercial</field>
+        <field name="res_model">commercial.offre</field>
+        <field name="view_mode">pivot,graph</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Analysez les performances commerciales
+            </p>
+        </field>
+    </record>
+</odoo>

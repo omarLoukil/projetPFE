@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Menu principal pour le module Consultant -->
+    <menuitem id="menu_consultant_root" 
+              name="Consultant" 
+              sequence="10"
+              web_icon="authentification_consultant,static/description/icon.png" />
+              
+    <!-- Tableau de bord consultant -->
+    <menuitem id="menu_consultant_dashboard" 
+              name="Tableau de Bord" 
+              parent="menu_consultant_root"
+              sequence="20"
+              action="action_consultant_dashboard" />
+              
+    <!-- Gestion des offres -->
+    <menuitem id="menu_offre_validee" 
+              name="Mes Offres" 
+              parent="menu_consultant_root"
+              sequence="30" />
+</odoo>

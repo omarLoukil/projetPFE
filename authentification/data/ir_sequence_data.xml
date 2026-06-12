@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Séquence pour les IDs clients -->
+        <record id="seq_auth_client" model="ir.sequence">
+            <field name="name">Client ID Sequence</field>
+            <field name="code">auth.client</field>
+            <field name="prefix">CLI</field>
+            <field name="padding">4</field>
+            <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+        </record>
+
+        <!-- Séquence pour les IDs projets -->
+        <record id="seq_auth_projet" model="ir.sequence">
+            <field name="name">Projet ID Sequence</field>
+            <field name="code">auth.projet</field>
+            <field name="prefix">PRJ</field>
+            <field name="padding">4</field>
+            <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+        </record>
+    </data>
+</odoo>

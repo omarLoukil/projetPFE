@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Vue liste des commerciaux -->
+        <record id="view_auth_commercial_tree" model="ir.ui.view">
+            <field name="name">auth.commercial.tree</field>
+            <field name="model">auth.commercial</field>
+            <field name="arch" type="xml">
+                <tree string="Commerciaux/Experts">
+                    <field name="idCommercial"/>
+                    <field name="nom"/>
+                    <field name="prenom"/>
+                    <field name="email"/>
+                    <field name="telephone"/>
+                    <field name="poste"/>
+                    <field name="departement"/>
+                    <field name="active"/>
+                </tree>
+            </field>
+        </record>
+
+        <!-- Vue formulaire des commerciaux -->
+        <record id="view_auth_commercial_form" model="ir.ui.view">
+            <field name="name">auth.commercial.form</field>
+            <field name="model">auth.commercial</field>
+            <field name="arch" type="xml">
+                <form string="Commercial/Expert">
+                    <sheet>
+                        <group>
+                            <group string="Informations personnelles">
+                                <field name="idCommercial" readonly="1"/>
+                                <field name="nom" required="1"/>
+                                <field name="prenom" required="1"/>
+                                <field name="email" required="1"/>
+                                <field name="telephone" required="1"/>
+                            </group>
+                            <group string="Informations professionnelles">
+                                <field name="poste"/>
+                                <field name="departement"/>
+                                <field name="dateEmbauche"/>
+                                <field name="salaire"/>
+                                <field name="dateInscription"/>
+                                <field name="derniere_connexion" readonly="1"/>
+                                <field name="user_id" readonly="1"/>
+                                <field name="active"/>
+                            </group>
+                        </group>
+                        <group string="Sécurité">
+                            <field name="motDePasse" password="True"/>
+                        </group>
+                        <group string="Permissions">
+                            <group>
+                                <field name="peut_voir_tous_clients"/>
+                                <field name="peut_modifier_clients"/>
+                            </group>
+                            <group>
+                                <field name="peut_supprimer_clients"/>
+                                <field name="est_administrateur"/>
+                            </group>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <!-- Vue recherche des commerciaux -->
+        <record id="view_auth_commercial_search" model="ir.ui.view">
+            <field name="name">auth.commercial.search</field>
+            <field name="model">auth.commercial</field>
+            <field name="arch" type="xml">
+                <search string="Rechercher Commerciaux">
+                    <field name="nom"/>
+                    <field name="prenom"/>
+                    <field name="email"/>
+                    <field name="poste"/>
+                    <field name="departement"/>
+                    <field name="idCommercial"/>
+                    <filter string="Actifs" name="active" domain="[('active', '=', True)]"/>
+                    <filter string="Inactifs" name="inactive" domain="[('active', '=', False)]"/>
+                    <separator/>
+                    <filter string="Commerciaux" name="commercial" domain="[('poste', '=', 'commercial')]"/>
+                    <filter string="Experts" name="expert" domain="[('poste', '=', 'expert')]"/>
+                    <filter string="Managers" name="manager" domain="[('poste', '=', 'manager')]"/>
+                    <separator/>
+                    <filter string="Administrateurs" name="admin" domain="[('est_administrateur', '=', True)]"/>
+                    <group expand="0" string="Grouper par">
+                        <filter string="Poste" name="group_poste" context="{'group_by': 'poste'}"/>
+                        <filter string="Département" name="group_departement" context="{'group_by': 'departement'}"/>
+                        <filter string="Date d'embauche" name="group_date" context="{'group_by': 'dateEmbauche'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <!-- Action pour les commerciaux -->
+        <record id="action_auth_commercial" model="ir.actions.act_window">
+            <field name="name">Commerciaux/Experts</field>
+            <field name="res_model">auth.commercial</field>
+            <field name="view_mode">tree,form</field>
+            <field name="search_view_id" ref="view_auth_commercial_search"/>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Créer votre premier commercial !
+                </p>
+                <p>
+                    Gérez les commerciaux et experts avec leurs droits d'accès.
+                </p>
+            </field>
+        </record>
+
+        <!-- Menu principal -->
+        <menuitem id="menu_auth_commercial_root" name="Authentification Commercial" sequence="10"/>
+
+        <!-- Sous-menu Commerciaux -->
+        <menuitem id="menu_auth_commercial" name="Commerciaux/Experts" parent="menu_auth_commercial_root" action="action_auth_commercial" sequence="10"/>
+    </data>
+</odoo>

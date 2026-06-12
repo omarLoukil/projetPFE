@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <template id="commercial_projet_detail" name="Détail du Projet - Commercial">
+            <t t-call="authentification_commercial.commercial_layout">
+                <div class="container-fluid py-4">
+                    <div class="row">
+                        <div class="col-12">
+                            <!-- En-tête -->
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <div>
+                                    <h2 class="mb-1">
+                                        <i class="fas fa-project-diagram text-primary me-2"></i>
+                                        <t t-esc="projet.titre"/>
+                                    </h2>
+                                    <p class="text-muted mb-0">Détails du projet client</p>
+                                </div>
+                                <div>
+                                    <a href="/auth/commercial/projets" class="btn btn-outline-secondary me-2">
+                                        <i class="fas fa-arrow-left"></i> Retour à la liste
+                                    </a>
+                                    <a t-att-href="'/auth/commercial/creer-offre/' + str(projet.id)" class="btn btn-primary">
+                                        <i class="fas fa-plus"></i> Créer une offre
+                                    </a>
+                                </div>
+                            </div>
+
+                            <!-- Informations du projet -->
+                            <div class="row">
+                                <!-- Détails principaux -->
+                                <div class="col-lg-8">
+                                    <div class="card shadow-sm mb-4">
+                                        <div class="card-header bg-primary text-white">
+                                            <h5 class="mb-0">
+                                                <i class="fas fa-info-circle me-2"></i>
+                                                Informations du Projet
+                                            </h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row">
+                                                <div class="col-md-6 mb-3">
+                                                    <label class="form-label fw-bold">Titre du projet :</label>
+                                                    <p class="mb-0"><t t-esc="projet.titre"/></p>
+                                                </div>
+                                                <div class="col-md-6 mb-3">
+                                                    <label class="form-label fw-bold">Type de projet :</label>
+                                                    <p class="mb-0">
+                                                        <span class="badge bg-info">
+                                                            <t t-esc="projet.typeProjet"/>
+                                                        </span>
+                                                    </p>
+                                                </div>
+                                                <div class="col-md-6 mb-3">
+                                                    <label class="form-label fw-bold">Secteur :</label>
+                                                    <p class="mb-0">
+                                                        <span class="badge bg-secondary">
+                                                            <t t-esc="projet.secteurSociete"/>
+                                                        </span>
+                                                    </p>
+                                                </div>
+                                                <div class="col-md-6 mb-3">
+                                                    <label class="form-label fw-bold">Priorité :</label>
+                                                    <p class="mb-0">
+                                                        <span class="badge bg-warning">
+                                                            <t t-esc="projet.priorite"/>
+                                                        </span>
+                                                    </p>
+                                                </div>
+                                                <div class="col-12 mb-3">
+                                                    <label class="form-label fw-bold">Description :</label>
+                                                    <p class="mb-0 text-muted">
+                                                        <t t-esc="projet.description or 'Aucune description fournie'"/>
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Informations temporelles et budgétaires -->
+                                    <div class="card shadow-sm mb-4">
+                                        <div class="card-header bg-success text-white">
+                                            <h5 class="mb-0">
+                                                <i class="fas fa-calendar-alt me-2"></i>
+                                                Planning et Budget
+                                            </h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row">
+                                                <div class="col-md-4 mb-3">
+                                                    <label class="form-label fw-bold">Date de début :</label>
+                                                    <p class="mb-0">
+                                                        <i class="fas fa-calendar-start text-success me-1"></i>
+                                                        <t t-esc="projet.dateDebut.strftime('%d/%m/%Y') if projet.dateDebut else 'Non définie'"/>
+                                                    </p>
+                                                </div>
+                                                <div class="col-md-4 mb-3">
+                                                    <label class="form-label fw-bold">Date de fin :</label>
+                                                    <p class="mb-0">
+                                                        <i class="fas fa-calendar-check text-danger me-1"></i>
+                                                        <t t-esc="projet.dateFin.strftime('%d/%m/%Y') if projet.dateFin else 'Non définie'"/>
+                                                    </p>
+                                                </div>
+                                                <div class="col-md-4 mb-3">
+                                                    <label class="form-label fw-bold">Durée :</label>
+                                                    <p class="mb-0">
+                                                        <i class="fas fa-clock text-info me-1"></i>
+                                                        <t t-esc="projet.duree or 0"/> jours
+                                                    </p>
+                                                </div>
+                                                <div class="col-md-6 mb-3">
+                                                    <label class="form-label fw-bold">Budget total :</label>
+                                                    <p class="mb-0">
+                                                        <span class="badge bg-success fs-6">
+                                                            <i class="fas fa-coins me-1"></i>
+                                                            <t t-esc="'{:,.2f}'.format(projet.budget_total or 0)"/> TND
+                                                        </span>
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Informations client -->
+                                <div class="col-lg-4">
+                                    <div class="card shadow-sm mb-4">
+                                        <div class="card-header bg-info text-white">
+                                            <h5 class="mb-0">
+                                                <i class="fas fa-user me-2"></i>
+                                                Informations Client
+                                            </h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <t t-if="projet.client_id">
+                                                <div class="mb-3">
+                                                    <label class="form-label fw-bold">Nom complet :</label>
+                                                    <p class="mb-0">
+                                                        <t t-esc="projet.client_id.prenom"/> <t t-esc="projet.client_id.nom"/>
+                                                    </p>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label fw-bold">Société :</label>
+                                                    <p class="mb-0"><t t-esc="projet.client_id.nomSociete"/></p>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label fw-bold">Email :</label>
+                                                    <p class="mb-0">
+                                                        <a t-att-href="'mailto:' + projet.client_id.email" class="text-decoration-none">
+                                                            <i class="fas fa-envelope me-1"></i>
+                                                            <t t-esc="projet.client_id.email"/>
+                                                        </a>
+                                                    </p>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label fw-bold">Téléphone :</label>
+                                                    <p class="mb-0">
+                                                        <a t-att-href="'tel:' + projet.client_id.telephone" class="text-decoration-none">
+                                                            <i class="fas fa-phone me-1"></i>
+                                                            <t t-esc="projet.client_id.telephone"/>
+                                                        </a>
+                                                    </p>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label fw-bold">Adresse :</label>
+                                                    <p class="mb-0 text-muted">
+                                                        <i class="fas fa-map-marker-alt me-1"></i>
+                                                        <t t-esc="projet.client_id.adresse"/>
+                                                    </p>
+                                                </div>
+                                            </t>
+                                            <t t-if="not projet.client_id">
+                                                <p class="text-muted text-center">
+                                                    <i class="fas fa-user-slash fa-2x mb-2 d-block"></i>
+                                                    Aucun client associé
+                                                </p>
+                                            </t>
+                                        </div>
+                                    </div>
+
+                                    <!-- Section supprimée : Offres existantes -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </template>
+    </data>
+</odoo>

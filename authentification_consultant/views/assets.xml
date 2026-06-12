@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Template pour les notifications -->
+    <template id="notification_template" name="Notification Template">
+        <t t-call="web.layout">
+            <t t-set="title" t-value="Notification"/>
+            <div class="o_consultant_notification">
+                <div class="alert alert-dismissible fade show" role="alert" style="position: fixed; top: 20px; right: 20px; z-index: 9999; min-width: 300px; max-width: 90%;">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0 me-3">
+                            <i t-attf-class="fa fa-2x {{ 'fa-check-circle' if type == 'success' else 'fa-exclamation-triangle' }} {{ 'text-success' if type == 'success' else 'text-warning' if type == 'warning' else 'text-danger' }}"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="alert-heading mb-1" t-esc="title">Titre de la notification</h6>
+                            <p class="mb-0" t-esc="message">Message de la notification</p>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+    
+    <!-- Assets seront chargés directement depuis le template principal -->
+    <template id="consultant_assets" name="Consultant Assets">
+        <!-- Bootstrap Icons -->
+        <link rel="stylesheet" href="/authentification_consultant/static/lib/bootstrap-icons/font/bootstrap-icons.css"/>
+        <!-- Custom CSS -->
+        <link rel="stylesheet" href="/authentification_consultant/static/src/css/consultant_dashboard.css"/>
+        <link rel="stylesheet" href="/authentification_consultant/static/src/css/consultant_login.css"/>
+        <link rel="stylesheet" href="/authentification_consultant/static/src/css/style.css"/>
+        <!-- Custom JS -->
+        <script type="text/javascript" src="/authentification_consultant/static/src/js/consultant_dashboard.js"></script>
+        <script type="text/javascript" src="/authentification_consultant/static/src/js/consultant_login.js"></script>
+    </template>
+
+    <!-- Template pour les notifications -->
+    <template id="notification_template" name="Notification Template">
+        <t t-call="web.layout">
+            <t t-set="title" t-value="Notification"/>
+            <div class="o_consultant_notification">
+                <div class="alert alert-dismissible fade show" role="alert" style="position: fixed; top: 20px; right: 20px; z-index: 9999; min-width: 300px; max-width: 90%;">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0 me-3">
+                            <i t-attf-class="fa fa-2x {{ 'fa-check-circle' if type == 'success' else 'fa-exclamation-triangle' }} {{ 'text-success' if type == 'success' else 'text-warning' if type == 'warning' else 'text-danger' }}"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="alert-heading mb-1" t-esc="title">Titre de la notification</h6>
+                            <p class="mb-0" t-esc="message">Message de la notification</p>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

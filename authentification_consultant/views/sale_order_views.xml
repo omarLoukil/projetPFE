@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Vue formulaire personnalisée pour les commandes de vente -->
+        <record id="view_order_form_inherit_consultant" model="ir.ui.view">
+            <field name="name">sale.order.form.inherit.consultant</field>
+            <field name="model">sale.order</field>
+            <field name="inherit_id" ref="sale.view_order_form"/>
+            <field name="arch" type="xml">
+                <!-- Ajout du champ consultan_id dans l'onglet Autres Informations -->
+                <xpath expr="//page[@name='other_information']" position="inside">
+                    <group>
+                        <field name="consultan_id" widget="many2one_avatar" options="{'no_create': True}" />
+                    </group>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

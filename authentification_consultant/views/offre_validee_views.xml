@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Vue liste des offres validées -->
+        <record id="view_consultant_offre_validee_tree" model="ir.ui.view">
+            <field name="name">consultant.offre.validee.tree</field>
+            <field name="model">consultant.offre.validee</field>
+            <field name="arch" type="xml">
+                <tree string="Offres Validées">
+                    <field name="consultant_id"/>
+                    <field name="titre_offre"/>
+                    <field name="type_offre"/>
+                    <field name="client_nom"/>
+                    <field name="budget_final"/>
+                    <field name="statut_validation"/>
+                    <field name="date_validation"/>
+                    <field name="note_technique"/>
+                    <field name="temps_analyse"/>
+                    <field name="cout_validation"/>
+                    <field name="priorite"/>
+                </tree>
+            </field>
+        </record>
+
+        <!-- Vue formulaire des offres validées -->
+        <record id="view_consultant_offre_validee_form" model="ir.ui.view">
+            <field name="name">consultant.offre.validee.form</field>
+            <field name="model">consultant.offre.validee</field>
+            <field name="arch" type="xml">
+                <form string="Offre Validée">
+                    <header>
+                        <button name="action_valider" string="Valider" type="object" class="btn-primary" 
+                                attrs="{'invisible': [('statut_validation', '=', 'validee')]}"/>
+                        <button name="action_rejeter" string="Rejeter" type="object" class="btn-secondary"
+                                attrs="{'invisible': [('statut_validation', '=', 'rejetee')]}"/>
+                        <button name="action_mettre_en_attente" string="Mettre en attente" type="object" class="btn-warning"
+                                attrs="{'invisible': [('statut_validation', '=', 'en_attente')]}"/>
+                        <field name="statut_validation" widget="statusbar"/>
+                    </header>
+                    <sheet>
+                        <group>
+                            <group string="Informations de l'offre">
+                                <field name="consultant_id" required="1"/>
+                                <field name="titre_offre" required="1"/>
+                                <field name="type_offre"/>
+                                <field name="description_offre"/>
+                                <field name="priorite"/>
+                            </group>
+                            <group string="Client">
+                                <field name="client_id"/>
+                                <field name="client_nom"/>
+                                <field name="client_email"/>
+                            </group>
+                        </group>
+                        
+                        <group string="Détails financiers et temporels">
+                            <group>
+                                <field name="budget_final"/>
+                                <field name="duree"/>
+                                <field name="date_creation"/>
+                                <field name="date_expiration"/>
+                            </group>
+                            <group>
+                                <field name="temps_analyse"/>
+                                <field name="cout_validation"/>
+                                <field name="date_validation"/>
+                            </group>
+                        </group>
+                        
+                        <group string="Évaluation technique">
+                            <group>
+                                <field name="note_technique"/>
+                                <field name="complexite"/>
+                            </group>
+                            <group>
+                                <field name="active"/>
+                            </group>
+                        </group>
+                        
+                        <group string="Commentaires">
+                            <field name="commentaire_consultant" nolabel="1"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <!-- Vue recherche des offres validées -->
+        <record id="view_consultant_offre_validee_search" model="ir.ui.view">
+            <field name="name">consultant.offre.validee.search</field>
+            <field name="model">consultant.offre.validee</field>
+            <field name="arch" type="xml">
+                <search string="Rechercher Offres">
+                    <field name="titre_offre"/>
+                    <field name="consultant_id"/>
+                    <field name="client_nom"/>
+                    <field name="type_offre"/>
+                    <filter string="Validées" name="validees" domain="[('statut_validation', '=', 'validee')]"/>
+                    <filter string="En cours" name="en_cours" domain="[('statut_validation', '=', 'en_cours')]"/>
+                    <filter string="Rejetées" name="rejetees" domain="[('statut_validation', '=', 'rejetee')]"/>
+                    <filter string="En attente" name="en_attente" domain="[('statut_validation', '=', 'en_attente')]"/>
+                    <separator/>
+                    <filter string="Priorité haute" name="priorite_haute" domain="[('priorite', 'in', ['haute', 'urgente'])]"/>
+                    <filter string="Ce mois" name="ce_mois" domain="[('date_validation', '>=', (context_today() - relativedelta(months=1)).strftime('%Y-%m-01'))]"/>
+                    <group expand="0" string="Grouper par">
+                        <filter string="Consultant" name="group_consultant" context="{'group_by': 'consultant_id'}"/>
+                        <filter string="Statut" name="group_statut" context="{'group_by': 'statut_validation'}"/>
+                        <filter string="Type d'offre" name="group_type" context="{'group_by': 'type_offre'}"/>
+                        <filter string="Mois de validation" name="group_mois" context="{'group_by': 'date_validation:month'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <!-- Action pour les offres validées -->
+        <record id="action_consultant_offre_validee" model="ir.actions.act_window">
+            <field name="name">Offres Validées</field>
+            <field name="res_model">consultant.offre.validee</field>
+            <field name="view_mode">tree,form</field>
+            <field name="search_view_id" ref="view_consultant_offre_validee_search"/>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Aucune offre validée pour le moment !
+                </p>
+                <p>
+                    Les offres validées par les consultants apparaîtront ici.
+                </p>
+            </field>
+        </record>
+
+        <!-- Sous-menu Offres Validées -->
+        <menuitem id="menu_consultant_offres_validees" name="Offres Validées" parent="menu_auth_consultant_root" action="action_consultant_offre_validee" sequence="20"/>
+    </data>
+</odoo>

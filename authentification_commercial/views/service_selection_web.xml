@@ -1,0 +1,375 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Template pour la page de sélection de services -->
+        <template id="service_selection_page" name="Sélection de Services">
+            <t t-call="website.layout">
+                <div id="wrap" class="oe_structure oe_empty">
+                    <div class="container mt-4">
+                        <div class="row">
+                            <div class="col-12">
+                                <h1 class="text-center mb-4">Sélection de Services</h1>
+                                <p class="text-center text-muted mb-5">
+                                    Choisissez les services dont vous avez besoin et spécifiez les quantités
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Formulaire de sélection avec liste déroulante -->
+                        <form id="service-selection-form" method="post" action="/auth/commercial/services/select">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                            <!-- Sélection de service -->
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h3 class="mb-0">Sélection de Services</h3>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <div class="form-group">
+                                                        <label for="service-select">Choisir un service :</label>
+                                                        <select id="service-select" class="form-control" name="selected_service">
+                                                            <option value="">-- Sélectionnez un service --</option>
+                                                            <t t-foreach="services" t-as="service">
+                                                                <option t-att-value="service.id"
+                                                                        t-att-data-price="service.prix_unitaire"
+                                                                        t-att-data-unit="service.unite_mesure"
+                                                                        t-att-data-date-debut="service.date_debut"
+                                                                        t-att-data-date-fin="service.date_fin"
+                                                                        t-att-data-description="service.description">
+                                                                    <span t-esc="service.name"/> - <span t-esc="service.prix_unitaire"/> TND/<span t-esc="service.unite_mesure"/>
+                                                                </option>
+                                                            </t>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <div class="form-group">
+                                                        <label for="quantity-input">Quantité :</label>
+                                                        <input type="number"
+                                                               id="quantity-input"
+                                                               class="form-control"
+                                                               name="quantity"
+                                                               min="1"
+                                                               step="0.1"
+                                                               value="1"
+                                                               disabled="disabled"/>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <div class="form-group">
+                                                        <label>&#160;</label>
+                                                        <button type="button" id="add-service-btn" class="btn btn-primary btn-block" disabled="disabled">
+                                                            Ajouter le Service
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- Informations du service sélectionné -->
+                                            <div id="service-info" class="alert alert-info" style="display: none;">
+                                                <h5>Informations du service :</h5>
+                                                <div class="row">
+                                                    <div class="col-md-6">
+                                                        <p><strong>Prix :</strong> <span id="info-price"></span> TND</p>
+                                                        <p><strong>Unité :</strong> <span id="info-unit"></span></p>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <p><strong>Date début :</strong> <span id="info-date-debut"></span></p>
+                                                        <p><strong>Date fin :</strong> <span id="info-date-fin"></span></p>
+                                                    </div>
+                                                </div>
+                                                <p><strong>Description :</strong> <span id="info-description"></span></p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Services sélectionnés -->
+                            <div class="row mt-4" id="selected-services-section" style="display: none;">
+                                <div class="col-12">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h4 class="mb-0">Services Sélectionnés</h4>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="table-responsive">
+                                                <table class="table table-striped" id="selected-services-table">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Service</th>
+                                                            <th>Prix Unitaire</th>
+                                                            <th>Quantité</th>
+                                                            <th>Unité</th>
+                                                            <th>Sous-total</th>
+                                                            <th>Action</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody id="selected-services-tbody">
+                                                    </tbody>
+                                                    <tfoot>
+                                                        <tr class="table-success">
+                                                            <th colspan="4" class="text-right">Total:</th>
+                                                            <th id="total-amount">0 TND</th>
+                                                            <th></th>
+                                                        </tr>
+                                                    </tfoot>
+                                                </table>
+                                            </div>
+                                            <div class="text-right mt-3">
+                                                <button type="submit" class="btn btn-success btn-lg" id="confirm-btn" disabled="disabled">
+                                                    Confirmer la Sélection
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- JavaScript pour la gestion de la liste déroulante -->
+                <script type="text/javascript">
+                    <![CDATA[
+                    $(document).ready(function() {
+                        var selectedServices = [];
+
+                        // Gestion du changement de service dans la liste déroulante
+                        $('#service-select').change(function() {
+                            var selectedOption = $(this).find('option:selected');
+
+                            if (selectedOption.val()) {
+                                // Afficher les informations du service
+                                $('#info-price').text(selectedOption.data('price'));
+                                $('#info-unit').text(selectedOption.data('unit'));
+                                $('#info-date-debut').text(selectedOption.data('date-debut'));
+                                $('#info-date-fin').text(selectedOption.data('date-fin') || 'Non définie');
+                                $('#info-description').text(selectedOption.data('description'));
+
+                                $('#service-info').show();
+                                $('#quantity-input').prop('disabled', false);
+                                $('#add-service-btn').prop('disabled', false);
+                            } else {
+                                $('#service-info').hide();
+                                $('#quantity-input').prop('disabled', true);
+                                $('#add-service-btn').prop('disabled', true);
+                            }
+                        });
+
+                        // Gestion de l'ajout de service
+                        $('#add-service-btn').click(function() {
+                            var selectedOption = $('#service-select').find('option:selected');
+                            var serviceId = selectedOption.val();
+                            var serviceName = selectedOption.text().split(' - ')[0];
+                            var price = parseFloat(selectedOption.data('price'));
+                            var unit = selectedOption.data('unit');
+                            var quantity = parseFloat($('#quantity-input').val());
+                            var subtotal = price * quantity;
+
+                            // Vérifier si le service n'est pas déjà ajouté
+                            var existingIndex = selectedServices.findIndex(s => s.id === serviceId);
+                            if (existingIndex !== -1) {
+                                alert('Ce service est déjà dans votre sélection !');
+                                return;
+                            }
+
+                            // Ajouter le service à la liste
+                            selectedServices.push({
+                                id: serviceId,
+                                name: serviceName,
+                                price: price,
+                                unit: unit,
+                                quantity: quantity,
+                                subtotal: subtotal
+                            });
+
+                            updateSelectedServicesTable();
+
+                            // Réinitialiser le formulaire
+                            $('#service-select').val('');
+                            $('#quantity-input').val(1);
+                            $('#service-info').hide();
+                            $('#quantity-input').prop('disabled', true);
+                            $('#add-service-btn').prop('disabled', true);
+                        });
+
+                        // Fonction pour mettre à jour le tableau des services sélectionnés
+                        function updateSelectedServicesTable() {
+                            var tbody = $('#selected-services-tbody');
+                            tbody.empty();
+
+                            var total = 0;
+
+                            selectedServices.forEach(function(service, index) {
+                                var row = '<tr>' +
+                                    '<td>' + service.name + '</td>' +
+                                    '<td>' + service.price.toFixed(2) + ' TND</td>' +
+                                    '<td>' + service.quantity + '</td>' +
+                                    '<td>' + service.unit + '</td>' +
+                                    '<td>' + service.subtotal.toFixed(2) + ' TND</td>' +
+                                    '<td><button type="button" class="btn btn-sm btn-danger" onclick="removeService(' + index + ')">Supprimer</button></td>' +
+                                    '</tr>';
+                                tbody.append(row);
+                                total += service.subtotal;
+                            });
+
+                            $('#total-amount').text(total.toFixed(2) + ' TND');
+
+                            if (selectedServices.length > 0) {
+                                $('#selected-services-section').show();
+                                $('#confirm-btn').prop('disabled', false);
+                            } else {
+                                $('#selected-services-section').hide();
+                                $('#confirm-btn').prop('disabled', true);
+                            }
+                        }
+
+                        // Fonction globale pour supprimer un service
+                        window.removeService = function(index) {
+                            selectedServices.splice(index, 1);
+                            updateSelectedServicesTable();
+                        };
+
+                        // Gestion de la soumission du formulaire
+                        $('#service-selection-form').submit(function(e) {
+                            if (selectedServices.length === 0) {
+                                e.preventDefault();
+                                alert('Veuillez sélectionner au moins un service !');
+                                return false;
+                            }
+
+                            // Ajouter les services sélectionnés au formulaire
+                            selectedServices.forEach(function(service, index) {
+                                $('<input>').attr({
+                                    type: 'hidden',
+                                    name: 'service_' + service.id,
+                                    value: service.id
+                                }).appendTo('#service-selection-form');
+
+                                $('<input>').attr({
+                                    type: 'hidden',
+                                    name: 'quantity_' + service.id,
+                                    value: service.quantity
+                                }).appendTo('#service-selection-form');
+                            });
+                        });
+                    });
+                    ]]>
+                </script>
+
+                <!-- CSS personnalisé -->
+                <style>
+                    .form-group label {
+                        font-weight: bold;
+                    }
+
+                    #service-info {
+                        margin-top: 15px;
+                    }
+
+                    .table th {
+                        background-color: #f8f9fa;
+                    }
+
+                    .btn-danger {
+                        font-size: 0.8em;
+                    }
+
+                    .alert-info {
+                        border-left: 4px solid #17a2b8;
+                    }
+                </style>
+            </t>
+        </template>
+
+        <!-- Template pour le résumé de sélection -->
+        <template id="service_selection_summary" name="Résumé de Sélection de Services">
+            <t t-call="website.layout">
+                <div id="wrap" class="oe_structure oe_empty">
+                    <div class="container mt-4">
+                        <div class="row">
+                            <div class="col-12">
+                                <h1 class="text-center mb-4">Résumé de votre Sélection</h1>
+                                <p class="text-center text-muted mb-5">
+                                    Voici le détail des services que vous avez sélectionnés
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Services sélectionnés -->
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h4 class="mb-0">Services Sélectionnés</h4>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="table-responsive">
+                                            <table class="table table-striped">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Service</th>
+                                                        <th>Catégorie</th>
+                                                        <th>Prix Unitaire</th>
+                                                        <th>Quantité</th>
+                                                        <th>Unité</th>
+                                                        <th class="text-right">Sous-total</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <t t-foreach="selected_services" t-as="item">
+                                                        <tr>
+                                                            <td>
+                                                                <strong t-esc="item['service'].name"/>
+                                                                <br/>
+                                                                <small class="text-muted" t-esc="item['service'].description"/>
+                                                            </td>
+                                                            <td>
+                                                                <span class="badge badge-info" t-esc="item['service'].categorie"/>
+                                                            </td>
+                                                            <td><span t-esc="item['service'].prix_unitaire"/> TND</td>
+                                                            <td t-esc="item['quantity']"></td>
+                                                            <td t-esc="item['service'].unite_mesure"></td>
+                                                            <td class="text-right">
+                                                                <strong t-esc="item['subtotal']"/> TND
+                                                            </td>
+                                                        </tr>
+                                                    </t>
+                                                </tbody>
+                                                <tfoot>
+                                                    <tr class="table-success">
+                                                        <th colspan="5" class="text-right">Total:</th>
+                                                        <th class="text-right">
+                                                            <h4 class="mb-0"><span t-esc="total_amount"/> TND</h4>
+                                                        </th>
+                                                    </tr>
+                                                </tfoot>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="row mt-4">
+                            <div class="col-12 text-center">
+                                <a href="/auth/commercial/services" class="btn btn-secondary btn-lg mr-3">
+                                    Modifier la Sélection
+                                </a>
+                                <button class="btn btn-success btn-lg" onclick="window.print()">
+                                    Imprimer le Résumé
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </template>
+    </data>
+</odoo>

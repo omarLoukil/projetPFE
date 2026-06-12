@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Menu principal Commercial -->
+    <menuitem id="menu_commercial_root" 
+              name="Commercial" 
+              sequence="10"
+              web_icon="authentification_commercial,static/description/icon.png"/>
+
+    <!-- Sous-menus avec actions associées -->
+    <menuitem id="menu_commercial_offre" 
+              name="Offres" 
+              parent="menu_commercial_root"
+              action="action_commercial_offre"
+              sequence="10"/>
+              
+    <menuitem id="menu_commercial_service" 
+              name="Services" 
+              parent="menu_commercial_root"
+              action="action_commercial_service"
+              sequence="20"/>
+              
+    <menuitem id="menu_commercial_dashboard" 
+              name="Tableau de bord" 
+              parent="menu_commercial_root"
+              action="action_commercial_dashboard"
+              sequence="30"/>
+</odoo>

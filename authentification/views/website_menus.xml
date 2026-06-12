@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Menu d'inscription (visible pour tous) -->
+        <record id="menu_client_register" model="website.menu">
+            <field name="name">S'inscrire</field>
+            <field name="url">/auth/client/register</field>
+            <field name="parent_id" ref="website.main_menu"/>
+            <field name="sequence">90</field>
+            <field name="is_visible">not request.session.uid</field>
+        </record>
+
+        <!-- Menu de connexion (visible uniquement pour les utilisateurs non connectés) -->
+        <record id="menu_client_login" model="website.menu">
+            <field name="name">Se connecter</field>
+            <field name="url">/auth/client/login?redirect=</field>
+            <field name="parent_id" ref="website.main_menu"/>
+            <field name="sequence">91</field>
+            <field name="is_visible">not request.session.uid</field>
+        </record>
+
+        <!-- Menu Mon Compte (visible uniquement pour les utilisateurs connectés) -->
+        <record id="menu_my_account" model="website.menu">
+            <field name="name">Mon Compte</field>
+            <field name="url">/my/account</field>
+            <field name="parent_id" ref="website.main_menu"/>
+            <field name="sequence">92</field>
+            <field name="is_visible">request.session.uid</field>
+        </record>
+
+        <!-- Menu Déconnexion (visible uniquement pour les utilisateurs connectés) -->
+        <record id="menu_client_logout" model="website.menu">
+            <field name="name">Se déconnecter</field>
+            <field name="url">/auth/client/logout?redirect=</field>
+            <field name="parent_id" ref="website.main_menu"/>
+            <field name="sequence">93</field>
+            <field name="is_visible">request.session.uid</field>
+        </record>
+    </data>
+</odoo>

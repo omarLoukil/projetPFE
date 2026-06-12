@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Template pour la page des offres client -->
+        <template id="client_offres" name="Mes Offres">
+            <html>
+                <head>
+                    <meta charset="utf-8"/>
+                    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+                    <title>Mes Offres - <t t-esc="client.name or 'Client'"/></title>
+                    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+                    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"/>
+                    <style>
+                        .offres-container {
+                            max-width: 1200px;
+                            margin: 0 auto;
+                            padding: 20px;
+                        }
+                        .section-title {
+                            color: #2c3e50;
+                            margin: 30px 0 20px;
+                            padding-bottom: 10px;
+                            border-bottom: 2px solid #3498db;
+                        }
+                        .offre-card {
+                            background: white;
+                            border-radius: 8px;
+                            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+                            margin-bottom: 20px;
+                            overflow: hidden;
+                            transition: transform 0.3s ease, box-shadow 0.3s ease;
+                        }
+                        .offre-card:hover {
+                            transform: translateY(-5px);
+                            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+                        }
+                        .offre-header {
+                            background: #f8f9fa;
+                            padding: 15px 20px;
+                            border-bottom: 1px solid #eee;
+                            display: flex;
+                            justify-content: space-between;
+                            align-items: center;
+                        }
+                        .offre-title {
+                            margin: 0;
+                            font-size: 1.25rem;
+                            color: #2c3e50;
+                        }
+                        .offre-status {
+                            padding: 5px 10px;
+                            border-radius: 20px;
+                            font-size: 0.85rem;
+                            font-weight: 600;
+                        }
+                        .status-validee {
+                            background-color: #d4edda;
+                            color: #155724;
+                        }
+                        .status-en-attente {
+                            background-color: #fff3cd;
+                            color: #856404;
+                        }
+                        .status-rejetee {
+                            background-color: #f8d7da;
+                            color: #721c24;
+                        }
+                        .offre-body {
+                            padding: 20px;
+                        }
+                        .offre-details {
+                            margin-bottom: 15px;
+                        }
+                        .offre-label {
+                            font-weight: 600;
+                            color: #7f8c8d;
+                            margin-bottom: 5px;
+                        }
+                        .offre-value {
+                            color: #2c3e50;
+                        }
+                        .no-offres {
+                            text-align: center;
+                            padding: 40px 20px;
+                            color: #7f8c8d;
+                        }
+                        .back-to-dashboard {
+                            margin-bottom: 20px;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="offres-container">
+                        <!-- Bouton de retour -->
+                        <div class="back-to-dashboard">
+                            <a href="/my" class="btn btn-outline-primary">
+                                <i class="fas fa-arrow-left me-2"></i>Retour au tableau de bord
+                            </a>
+                        </div>
+                        
+                        <h1 class="text-center mb-5">Mes Offres</h1>
+                        
+                        <!-- Section des offres non validées -->
+                        <h2 class="section-title">
+                            <i class="fas fa-clock me-2"></i>En attente de validation
+                        </h2>
+                        
+                        <t t-if="not offres_non_validees">
+                            <div class="no-offres">
+                                <i class="fas fa-inbox fa-3x mb-3"></i>
+                                <p class="lead">Aucune offre en attente de validation</p>
+                            </div>
+                        </t>
+                        
+                        <t t-foreach="offres_non_validees" t-as="offre">
+                            <div class="offre-card">
+                                <div class="offre-header">
+                                    <h3 class="offre-title" t-esc="offre.titre_offre or 'Sans titre'"/>
+                                    <t t-set="status_class" t-value="'status-en-attente' if offre.statut_validation == 'en_attente' else 'status-en-cours' if offre.statut_validation == 'en_cours' else 'status-validee' if offre.statut_validation == 'validee' else 'status-rejetee'"/>
+                                    <span t-attf-class="offre-status {{ status_class }}">
+                                        <t t-esc="dict(offre._fields['statut_validation'].selection).get(offre.statut_validation)"/>
+                                    </span>
+                                </div>
+                                <div class="offre-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="offre-details">
+                                                <div class="offre-label">Description</div>
+                                                <div class="offre-value" t-esc="offre.description_offre or 'Aucune description disponible'"/>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="offre-details">
+                                                <div class="offre-label">Date de création</div>
+                                                <div class="offre-value" t-esc="offre.date_creation"/>
+                                            </div>
+                                            <div class="offre-details">
+                                                <div class="offre-label">Budget</div>
+                                                <div class="offre-value" t-esc="'%s €' % (offre.budget_final or '0')"/>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                        
+                        <!-- Section des offres validées -->
+                        <h2 class="section-title mt-5">
+                            <i class="fas fa-check-circle me-2"></i>Offres validées
+                        </h2>
+                        
+                        <t t-if="not offres_validees">
+                            <div class="no-offres">
+                                <i class="fas fa-inbox fa-3x mb-3"></i>
+                                <p class="lead">Aucune offre validée pour le moment</p>
+                            </div>
+                        </t>
+                        
+                        <t t-foreach="offres_validees" t-as="offre">
+                            <div class="offre-card">
+                                <div class="offre-header">
+                                    <h3 class="offre-title" t-esc="offre.titre_offre or 'Sans titre'"/>
+                                    <t t-set="status_class" t-value="'status-en-attente' if offre.statut_validation == 'en_attente' else 'status-en-cours' if offre.statut_validation == 'en_cours' else 'status-validee' if offre.statut_validation == 'validee' else 'status-rejetee'"/>
+                                    <span t-attf-class="offre-status {{ status_class }}">
+                                        <t t-esc="dict(offre._fields['statut_validation'].selection).get(offre.statut_validation)"/>
+                                    </span>
+                                </div>
+                                <div class="offre-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="offre-details">
+                                                <div class="offre-label">Description</div>
+                                                <div class="offre-value" t-esc="offre.description_offre or 'Aucune description disponible'"/>
+                                            </div>
+                                            <div class="offre-details">
+                                                <div class="offre-label">Date de validation</div>
+                                                <div class="offre-value" t-esc="offre.date_validation or 'Non validé'"/>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="offre-details">
+                                                <div class="offre-label">Date de création</div>
+                                                <div class="offre-value" t-esc="offre.date_creation"/>
+                                            </div>
+                                            <div class="offre-details">
+                                                <div class="offre-label">Prix convenu</div>
+                                                <div class="offre-value" t-esc="'%s €' % (offre.budget_final or '0')"/>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="offre-details">
+                                        <div class="offre-label">Commentaires du consultant</div>
+                                        <div class="offre-value" t-esc="offre.consultant_id.commentaire_consultant or 'Aucun commentaire disponible'"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                    
+                    <!-- Scripts -->
+                    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+                </body>
+            </html>
+        </template>
+    </data>
+</odoo>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <!-- Script de nettoyage pour supprimer les anciennes données -->
+        
+        <!-- Supprimer les enregistrements de l'ancien modèle s'ils existent -->
+        <delete model="ir.model.fields" search="[('model', '=', 'service.selection.line')]"/>
+        <delete model="ir.model" search="[('model', '=', 'service.selection.line')]"/>
+        
+        <!-- Supprimer les vues liées à l'ancien modèle -->
+        <delete model="ir.ui.view" search="[('model', '=', 'service.selection.line')]"/>
+        
+        <!-- Supprimer les droits d'accès de l'ancien modèle -->
+        <delete model="ir.model.access" search="[('model_id.model', '=', 'service.selection.line')]"/>
+        
+    </data>
+</odoo>

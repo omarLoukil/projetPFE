@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Template pour le tableau de bord consultant avec offres commerciales -->
+        <template id="consultant_dashboard_with_offers" name="Tableau de Bord Consultant avec Offres">
+            <html>
+                <head>
+                    <meta charset="utf-8"/>
+                    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+                    <title>Tableau de Bord Consultant</title>
+                    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+                    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"/>
+                    <style>
+                        body {
+                            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                            min-height: 100vh;
+                            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                        }
+                        .container {
+                            max-width: 1400px;
+                            margin: 30px auto;
+                            background: white;
+                            padding: 40px;
+                            border-radius: 15px;
+                            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+                        }
+                        .header {
+                            text-align: center;
+                            margin-bottom: 40px;
+                            border-bottom: 2px solid #e9ecef;
+                            padding-bottom: 20px;
+                        }
+                        .consultant-info {
+                            background: #f8f9fa;
+                            padding: 20px;
+                            border-radius: 10px;
+                            margin-bottom: 30px;
+                        }
+                        .offres-table {
+                            margin-top: 30px;
+                        }
+                        .table th {
+                            background-color: #6a11cb;
+                            color: white;
+                            border: none;
+                        }
+                        .btn-action {
+                            margin: 2px;
+                            padding: 5px 10px;
+                            font-size: 0.8rem;
+                        }
+                        .status-badge {
+                            padding: 4px 8px;
+                            border-radius: 12px;
+                            font-size: 0.75rem;
+                            font-weight: 600;
+                        }
+                        .status-draft {
+                            background-color: #ffc107;
+                            color: #000;
+                        }
+                        .status-sent {
+                            background-color: #17a2b8;
+                            color: white;
+                        }
+                        .status-accepted {
+                            background-color: #28a745;
+                            color: white;
+                        }
+                        .status-rejected {
+                            background-color: #dc3545;
+                            color: white;
+                        }
+                        .alert-custom {
+                            border-radius: 10px;
+                            border: none;
+                            margin-bottom: 20px;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="container">
+                        <!-- Header -->
+                        <div class="header">
+                            <h1><i class="fas fa-user-tie"></i> Tableau de Bord Consultant</h1>
+                            <p class="text-muted">Gestion et validation des offres commerciales</p>
+                        </div>
+
+                        <!-- Messages de succès/erreur -->
+                        <t t-if="request.httprequest.args.get('message') == 'offre_validee'">
+                            <div class="alert alert-success alert-custom">
+                                <i class="fas fa-check-circle"></i> Offre validée avec succès !
+                            </div>
+                        </t>
+                        <t t-if="request.httprequest.args.get('message') == 'offre_refusee'">
+                            <div class="alert alert-warning alert-custom">
+                                <i class="fas fa-times-circle"></i> Offre refusée avec succès !
+                            </div>
+                        </t>
+                        <t t-if="request.httprequest.args.get('error') == 'validation_failed'">
+                            <div class="alert alert-danger alert-custom">
+                                <i class="fas fa-exclamation-triangle"></i> Erreur lors de la validation de l'offre.
+                            </div>
+                        </t>
+                        <t t-if="request.httprequest.args.get('error') == 'refus_failed'">
+                            <div class="alert alert-danger alert-custom">
+                                <i class="fas fa-exclamation-triangle"></i> Erreur lors du refus de l'offre.
+                            </div>
+                        </t>
+                        <t t-if="request.httprequest.args.get('error') == 'offre_not_found'">
+                            <div class="alert alert-warning alert-custom">
+                                <i class="fas fa-search"></i> L'offre demandée n'a pas été trouvée.
+                            </div>
+                        </t>
+                        <t t-if="request.httprequest.args.get('error') == 'invalid_state'">
+                            <div class="alert alert-warning alert-custom">
+                                <i class="fas fa-ban"></i> Cette offre ne peut pas être modifiée dans son état actuel.
+                            </div>
+                        </t>
+                        <t t-if="request.httprequest.args.get('error') and request.httprequest.args.get('error') not in ['validation_failed', 'refus_failed', 'offre_not_found', 'invalid_state']">
+                            <div class="alert alert-danger alert-custom">
+                                <i class="fas fa-exclamation-triangle"></i> Une erreur est survenue lors de l'opération.
+                            </div>
+                        </t>
+
+                        <!-- Informations du consultant -->
+                        <div class="consultant-info">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h4><i class="fas fa-user"></i> <t t-esc="consultant['name']"/></h4>
+                                    <p><strong>Email:</strong> <t t-esc="consultant['email']"/></p>
+                                    <p><strong>Spécialité:</strong> <t t-esc="consultant['specialite']"/></p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p><strong>Téléphone:</strong> <t t-esc="consultant['telephone']"/></p>
+                                    <p><strong>Taux Horaire:</strong> <t t-esc="consultant['tauxHoraire']"/> TND/h</p>
+                                    <div class="text-end">
+                                        <a href="/auth/consultant/logout" class="btn btn-outline-danger">
+                                            <i class="fas fa-sign-out-alt"></i> Déconnexion
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tableau des offres commerciales -->
+                        <div class="offres-table">
+                            <h3><i class="fas fa-file-contract"></i> Offres Commerciales en Attente</h3>
+                            
+                            <t t-if="not offres_commerciales">
+                                <div class="alert alert-info alert-custom text-center">
+                                    <i class="fas fa-info-circle fa-2x mb-3"></i>
+                                    <h5>Aucune offre en attente</h5>
+                                    <p>Il n'y a actuellement aucune offre commerciale en attente de validation.</p>
+                                </div>
+                            </t>
+                            
+                            <t t-if="offres_commerciales">
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Projet</th>
+                                                <th>Client</th>
+                                                <th>Commercial</th>
+                                                <th>Budget</th>
+                                                <th>Durée</th>
+                                                <th>État</th>
+                                                <th>Date Création</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-foreach="offres_commerciales" t-as="offre">
+                                                <tr>
+                                                    <td>
+                                                        <t t-if="offre.project_id">
+                                                            <t t-esc="offre.project_id.titre"/>
+                                                        </t>
+                                                        <t t-else="">
+                                                            <em>Projet non spécifié</em>
+                                                        </t>
+                                                    </td>
+                                                    <td>
+                                                        <t t-if="offre.client_id">
+                                                            <t t-esc="offre.client_id.prenom"/> <t t-esc="offre.client_id.nom"/>
+                                                        </t>
+                                                        <t t-else="">
+                                                            <em>Client non spécifié</em>
+                                                        </t>
+                                                    </td>
+                                                    <td>
+                                                        <t t-if="offre.commercial_id">
+                                                            <t t-esc="offre.commercial_id.prenom"/> <t t-esc="offre.commercial_id.nom"/>
+                                                        </t>
+                                                        <t t-else="">
+                                                            <em>Commercial non spécifié</em>
+                                                        </t>
+                                                    </td>
+                                                    <td><strong><t t-esc="'{:,.2f}'.format(offre.budgetFinal)"/> TND</strong></td>
+                                                    <td><t t-esc="offre.duree"/> jours</td>
+                                                    <td>
+                                                        <span t-attf-class="status-badge status-#{offre.state}">
+                                                            <t t-if="offre.state == 'draft'">Brouillon</t>
+                                                            <t t-elif="offre.state == 'sent'">Envoyée</t>
+                                                            <t t-elif="offre.state == 'accepted'">Acceptée</t>
+                                                            <t t-elif="offre.state == 'rejected'">Refusée</t>
+                                                            <t t-else=""><t t-esc="offre.state"/></t>
+                                                        </span>
+                                                    </td>
+                                                    <td><t t-esc="offre.dateCreation.strftime('%d/%m/%Y %H:%M')"/></td>
+                                                    <td>
+                                                        <div class="btn-group" role="group">
+                                                            <a t-attf-href="/auth/consultant/offre/#{offre.id}/details" 
+                                                               class="btn btn-info btn-action" 
+                                                               title="Afficher les détails">
+                                                                <i class="fas fa-eye"></i> Afficher
+                                                            </a>
+                                                            <t t-if="offre.state in ['draft', 'sent']">
+                                                                <form method="post" t-attf-action="/auth/consultant/offre/#{offre.id}/valider" style="display: inline;">
+                                                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                                    <button type="submit" class="btn btn-success btn-action"
+                                                                            title="Valider l'offre"
+                                                                            onclick="return confirm('Êtes-vous sûr de vouloir valider cette offre ?')">
+                                                                        <i class="fas fa-check"></i> Valider
+                                                                    </button>
+                                                                </form>
+                                                                <form method="post" t-attf-action="/auth/consultant/offre/#{offre.id}/refuser" style="display: inline;">
+                                                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                                    <button type="submit" class="btn btn-danger btn-action"
+                                                                            title="Refuser l'offre"
+                                                                            onclick="return confirm('Êtes-vous sûr de vouloir refuser cette offre ?')">
+                                                                        <i class="fas fa-times"></i> Refuser
+                                                                    </button>
+                                                                </form>
+                                                            </t>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+
+                    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+                </body>
+            </html>
+        </template>
+    </data>
+</odoo>

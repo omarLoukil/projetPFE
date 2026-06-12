@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Fonction pour synchroniser tous les services avec des produits -->
+        <function model="service.commercial" name="sync_all_services_to_products"/>
+    </data>
+</odoo>

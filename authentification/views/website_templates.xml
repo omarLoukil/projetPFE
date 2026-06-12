@@ -1,0 +1,857 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Template pour le formulaire d'inscription client -->
+        <template id="client_register_form" name="Inscription Client">
+            <html>
+                <head>
+                    <meta charset="utf-8"/>
+                    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+                    <title>Inscription Client</title>
+                    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+                    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"/>
+                    <style>
+                        * {
+                            margin: 0;
+                            padding: 0;
+                            box-sizing: border-box;
+                        }
+
+                        body {
+                            min-height: 100vh;
+                            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                            padding: 20px 0;
+                        }
+
+                        .register-container {
+                            width: 100%;
+                            max-width: 800px;
+                            margin: 0 auto;
+                            padding: 20px;
+                        }
+
+                        .register-card {
+                            background: white;
+                            border-radius: 20px;
+                            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+                            overflow: hidden;
+                            animation: slideUp 0.8s ease-out;
+                        }
+
+                        @keyframes slideUp {
+                            from {
+                                opacity: 0;
+                                transform: translateY(50px);
+                            }
+                            to {
+                                opacity: 1;
+                                transform: translateY(0);
+                            }
+                        }
+
+                        .register-header {
+                            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                            color: white;
+                            text-align: center;
+                            padding: 3rem 2rem 2rem 2rem;
+                        }
+
+                        .register-header h1 {
+                            margin: 0;
+                            font-size: 2.2rem;
+                            font-weight: 300;
+                            margin-bottom: 0.5rem;
+                        }
+
+                        .register-header p {
+                            margin: 0;
+                            opacity: 0.9;
+                            font-size: 1.1rem;
+                        }
+
+                        .register-body {
+                            padding: 3rem 2rem;
+                        }
+
+                        .form-group {
+                            margin-bottom: 1.5rem;
+                        }
+
+                        .form-label {
+                            font-weight: 600;
+                            color: #333;
+                            margin-bottom: 0.5rem;
+                            display: block;
+                        }
+
+                        .required {
+                            color: #e74c3c;
+                        }
+
+                        .form-control {
+                            border: 2px solid #e1e5e9;
+                            border-radius: 10px;
+                            padding: 0.8rem 1rem;
+                            font-size: 1rem;
+                            transition: all 0.3s ease;
+                            width: 100%;
+                        }
+
+                        .form-control:focus {
+                            border-color: #667eea;
+                            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+                            outline: none;
+                        }
+
+                        .btn-register {
+                            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                            border: none;
+                            border-radius: 10px;
+                            padding: 1rem 2rem;
+                            font-size: 1.1rem;
+                            font-weight: 600;
+                            text-transform: uppercase;
+                            letter-spacing: 0.5px;
+                            width: 100%;
+                            color: white;
+                            transition: all 0.3s ease;
+                            margin-bottom: 1.5rem;
+                            cursor: pointer;
+                        }
+
+                        .btn-register:hover {
+                            transform: translateY(-2px);
+                            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+                        }
+
+                        .btn-login {
+                            color: #667eea;
+                            text-decoration: none;
+                            font-weight: 600;
+                            transition: all 0.3s ease;
+                        }
+
+                        .btn-login:hover {
+                            color: #764ba2;
+                            text-decoration: underline;
+                        }
+
+                        .alert {
+                            border-radius: 10px;
+                            border: none;
+                            padding: 1rem 1.5rem;
+                            margin-bottom: 2rem;
+                            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+                            color: white;
+                        }
+
+                        .text-center {
+                            text-align: center;
+                        }
+
+                        .client-badge {
+                            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                            color: white;
+                            padding: 0.3rem 0.8rem;
+                            border-radius: 15px;
+                            font-size: 0.8rem;
+                            font-weight: 600;
+                            margin-left: 10px;
+                        }
+
+                        .text-danger {
+                            color: #e74c3c !important;
+                            font-size: 0.9rem;
+                            margin-top: 0.3rem;
+                        }
+
+                        .has-error .form-control {
+                            border-color: #e74c3c;
+                        }
+
+                        .validation-error {
+                            color: #e74c3c !important;
+                            font-size: 0.9rem;
+                            margin-top: 0.3rem;
+                            display: none;
+                            animation: fadeIn 0.3s ease-in;
+                        }
+
+                        @keyframes fadeIn {
+                            from { opacity: 0; transform: translateY(-5px); }
+                            to { opacity: 1; transform: translateY(0); }
+                        }
+
+                        .form-control.valid {
+                            border-color: #28a745 !important;
+                            box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25) !important;
+                        }
+
+                        .form-control.invalid {
+                            border-color: #e74c3c !important;
+                            box-shadow: 0 0 0 0.2rem rgba(231, 76, 60, 0.25) !important;
+                        }
+
+                        @media (max-width: 768px) {
+                            .register-header {
+                                padding: 2rem 1.5rem 1.5rem 1.5rem;
+                            }
+
+                            .register-header h1 {
+                                font-size: 1.8rem;
+                            }
+
+                            .register-body {
+                                padding: 2rem 1.5rem;
+                            }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="register-container">
+                        <div class="register-card">
+                            <div class="register-header">
+                                <h1>
+                                    <i class="fas fa-user" style="margin-right: 15px;"/>
+                                    Inscription Client
+                                    <span class="client-badge">CLIENT</span>
+                                </h1>
+                                <p>Créez votre compte pour accéder à nos services</p>
+                            </div>
+
+                            <div class="register-body">
+                                <div class="card-body">
+                                    <!-- Message d'erreur global -->
+                                    <t t-if="error">
+                                        <div class="alert alert-danger" role="alert">
+                                            <t t-esc="error"/>
+                                        </div>
+                                    </t>
+
+                                    <form method="post" action="/auth/client/register" class="needs-validation" novalidate="novalidate">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                                        <div class="row">
+                                            <!-- Nom -->
+                                            <div class="col-md-6">
+                                                <div class="form-group mb-3" t-att-class="'has-error' if errors and 'nom' in errors else ''">
+                                                    <label for="nom" class="form-label">Nom *</label>
+                                                    <input type="text" name="nom" id="nom" class="form-control" required="required"
+                                                           placeholder="Votre nom" t-att-value="values and values.get('nom') or ''"/>
+                                                    <t t-if="errors and 'nom' in errors">
+                                                        <div class="text-danger mt-1">
+                                                            <t t-esc="errors['nom']"/>
+                                                        </div>
+                                                    </t>
+                                                </div>
+                                            </div>
+
+                                            <!-- Nom Société -->
+                                            <div class="col-md-6">
+                                                <div class="form-group mb-3">
+                                                    <label for="nomSociete" class="form-label">Nom Société</label>
+                                                    <input type="text" name="nomSociete" id="nomSociete" class="form-control"
+                                                           placeholder="Nom de votre société (optionnel)" t-att-value="values and values.get('nomSociete') or ''"/>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <!-- Email -->
+                                            <div class="col-md-6">
+                                                <div class="form-group mb-3" t-att-class="'has-error' if errors and 'email' in errors else ''">
+                                                    <label for="email" class="form-label">Email *</label>
+                                                    <input type="email" name="email" id="email" class="form-control" required="required"
+                                                           placeholder="votre.email@exemple.com" t-att-value="values and values.get('email') or ''"/>
+                                                    <t t-if="errors and 'email' in errors">
+                                                        <div class="text-danger mt-1">
+                                                            <t t-esc="errors['email']"/>
+                                                        </div>
+                                                    </t>
+                                                </div>
+                                            </div>
+
+                                            <!-- Téléphone -->
+                                            <div class="col-md-6">
+                                                <div class="form-group mb-3" t-att-class="'has-error' if errors and 'telephone' in errors else ''">
+                                                    <label for="telephone" class="form-label">Téléphone *</label>
+                                                    <input type="tel" name="telephone" id="telephone" class="form-control" required="required"
+                                                           placeholder="+216 XX XXX XXX" t-att-value="values and values.get('telephone') or ''"/>
+                                                    <t t-if="errors and 'telephone' in errors">
+                                                        <div class="text-danger mt-1">
+                                                            <t t-esc="errors['telephone']"/>
+                                                        </div>
+                                                    </t>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Adresse -->
+                                        <div class="form-group mb-3" t-att-class="'has-error' if errors and 'adresse' in errors else ''">
+                                            <label for="adresse" class="form-label">Adresse *</label>
+                                            <textarea name="adresse" id="adresse" class="form-control" rows="3" required="required"
+                                                      placeholder="Votre adresse complète"><t t-esc="values and values.get('adresse') or ''"/></textarea>
+                                            <t t-if="errors and 'adresse' in errors">
+                                                <div class="text-danger mt-1">
+                                                    <t t-esc="errors['adresse']"/>
+                                                </div>
+                                            </t>
+                                        </div>
+
+                                        <div class="row">
+                                            <!-- Mot de passe -->
+                                            <div class="col-md-6">
+                                                <div class="form-group mb-3" t-att-class="'has-error' if errors and 'motDePasse' in errors else ''">
+                                                    <label for="motDePasse" class="form-label">Mot de passe *</label>
+                                                    <input type="password" name="motDePasse" id="motDePasse" class="form-control" required="required"
+                                                           placeholder="Minimum 6 caractères"/>
+                                                    <t t-if="errors and 'motDePasse' in errors">
+                                                        <div class="text-danger mt-1">
+                                                            <t t-esc="errors['motDePasse']"/>
+                                                        </div>
+                                                    </t>
+                                                </div>
+                                            </div>
+
+                                            <!-- Confirmation mot de passe -->
+                                            <div class="col-md-6">
+                                                <div class="form-group mb-3" t-att-class="'has-error' if errors and 'confirmMotDePasse' in errors else ''">
+                                                    <label for="confirmMotDePasse" class="form-label">Confirmer le mot de passe *</label>
+                                                    <input type="password" name="confirmMotDePasse" id="confirmMotDePasse" class="form-control" required="required"
+                                                           placeholder="Répétez votre mot de passe"/>
+                                                    <t t-if="errors and 'confirmMotDePasse' in errors">
+                                                        <div class="text-danger mt-1">
+                                                            <t t-esc="errors['confirmMotDePasse']"/>
+                                                        </div>
+                                                    </t>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Boutons -->
+                                        <div class="form-group text-center mt-4">
+                                            <button type="submit" class="btn-register">
+                                                <i class="fas fa-user-plus" style="margin-right: 10px;"/>
+                                                Créer le compte client
+                                            </button>
+
+                                            <!-- Lien de connexion -->
+                                            <div class="text-center">
+                                                <p style="margin-bottom: 5px;">Déjà inscrit ?</p>
+                                                <a href="/auth/client/login" class="btn-login">
+                                                    Se connecter
+                                                </a>
+                                            </div>
+
+                                            <!-- Liens vers autres espaces -->
+                                            <div class="text-center" style="margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #eee;">
+                                                <p style="margin-bottom: 10px; color: #666;">Autres espaces :</p>
+                                                <div style="display: flex; justify-content: space-around;">
+                                                    <a href="/auth/commercial/login" style="color: #2c3e50; text-decoration: none;">
+                                                        <i class="fas fa-user-tie"/> Commercial
+                                                    </a>
+                                                    <a href="/auth/consultant/login" style="color: #764ba2; text-decoration: none;">
+                                                        <i class="fas fa-user-graduate"/> Consultant
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- JavaScript pour la validation en temps réel -->
+                    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+                    <script>
+                        //<![CDATA[
+                        document.addEventListener('DOMContentLoaded', function() {
+                            // Fonction pour afficher/masquer les messages d'erreur
+                            function showError(fieldId, message) {
+                                const field = document.getElementById(fieldId);
+                                const errorDiv = field.parentNode.querySelector('.validation-error');
+
+                                if (errorDiv) {
+                                    errorDiv.textContent = message;
+                                    errorDiv.style.display = 'block';
+                                } else {
+                                    const newErrorDiv = document.createElement('div');
+                                    newErrorDiv.className = 'validation-error';
+                                    newErrorDiv.style.display = 'block';
+                                    newErrorDiv.textContent = message;
+                                    field.parentNode.appendChild(newErrorDiv);
+                                }
+                                field.classList.remove('valid');
+                                field.classList.add('invalid');
+                            }
+
+                            function hideError(fieldId) {
+                                const field = document.getElementById(fieldId);
+                                const errorDiv = field.parentNode.querySelector('.validation-error');
+                                if (errorDiv) {
+                                    errorDiv.style.display = 'none';
+                                }
+                                field.classList.remove('invalid');
+                                field.classList.add('valid');
+                            }
+
+                            // Validation du nom
+                            document.getElementById('nom').addEventListener('input', function() {
+                                const value = this.value.trim();
+                                const nameRegex = /^[a-zA-ZÀ-ÿ\s]+$/;
+
+                                if (!value) {
+                                    showError('nom', 'Le nom est obligatoire');
+                                } else if (!nameRegex.test(value)) {
+                                    showError('nom', 'Le nom ne doit contenir que des lettres');
+                                } else {
+                                    hideError('nom');
+                                }
+                            });
+
+                            // Validation de l'email
+                            document.getElementById('email').addEventListener('input', function() {
+                                const value = this.value.trim();
+                                const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
+                                if (!value) {
+                                    showError('email', 'L\'email est obligatoire');
+                                } else if (!emailRegex.test(value)) {
+                                    showError('email', 'Format d\'email invalide (exemple: nom@domaine.com)');
+                                } else {
+                                    hideError('email');
+                                }
+                            });
+
+                            // Validation du téléphone
+                            document.getElementById('telephone').addEventListener('input', function() {
+                                const value = this.value.trim();
+                                const cleanPhone = value.replace(/[^\d]/g, '');
+
+                                if (!value) {
+                                    showError('telephone', 'Le téléphone est obligatoire');
+                                } else if (cleanPhone.length !== 8) {
+                                    showError('telephone', 'Le numéro doit contenir exactement 8 chiffres');
+                                } else {
+                                    hideError('telephone');
+                                }
+                            });
+
+                            // Validation de l'adresse
+                            document.getElementById('adresse').addEventListener('input', function() {
+                                const value = this.value.trim();
+
+                                if (!value) {
+                                    showError('adresse', 'L\'adresse est obligatoire');
+                                } else if (value.length < 10) {
+                                    showError('adresse', 'L\'adresse doit contenir au moins 10 caractères');
+                                } else {
+                                    hideError('adresse');
+                                }
+                            });
+
+                            // Validation du mot de passe
+                            document.getElementById('motDePasse').addEventListener('input', function() {
+                                const value = this.value;
+
+                                if (!value) {
+                                    showError('motDePasse', 'Le mot de passe est obligatoire');
+                                } else if (value.length < 6) {
+                                    showError('motDePasse', 'Le mot de passe doit contenir au moins 6 caractères');
+                                } else {
+                                    hideError('motDePasse');
+                                }
+
+                                // Vérifier aussi la confirmation si elle est remplie
+                                const confirmValue = document.getElementById('confirmMotDePasse').value;
+                                if (confirmValue && value !== confirmValue) {
+                                    showError('confirmMotDePasse', 'Les mots de passe ne correspondent pas');
+                                } else if (confirmValue && value === confirmValue) {
+                                    hideError('confirmMotDePasse');
+                                }
+                            });
+
+                            // Validation de la confirmation du mot de passe
+                            document.getElementById('confirmMotDePasse').addEventListener('input', function() {
+                                const value = this.value;
+                                const passwordValue = document.getElementById('motDePasse').value;
+
+                                if (!value) {
+                                    showError('confirmMotDePasse', 'La confirmation du mot de passe est obligatoire');
+                                } else if (value !== passwordValue) {
+                                    showError('confirmMotDePasse', 'Les mots de passe ne correspondent pas');
+                                } else {
+                                    hideError('confirmMotDePasse');
+                                }
+                            });
+
+                            // Validation avant soumission du formulaire
+                            document.querySelector('form').addEventListener('submit', function(e) {
+                                let hasErrors = false;
+
+                                // Vérifier tous les champs
+                                const fields = ['nom', 'email', 'telephone', 'adresse', 'motDePasse', 'confirmMotDePasse'];
+                                fields.forEach(fieldId => {
+                                    const field = document.getElementById(fieldId);
+                                    if (field) {
+                                        field.dispatchEvent(new Event('input'));
+                                        const errorDiv = field.parentNode.querySelector('.validation-error');
+                                        if (errorDiv && errorDiv.style.display !== 'none') {
+                                            hasErrors = true;
+                                        }
+                                    }
+                                });
+
+                                if (hasErrors) {
+                                    e.preventDefault();
+                                    // Faire défiler vers le premier champ avec erreur
+                                    const firstError = document.querySelector('.validation-error[style*="display: block"]');
+                                    if (firstError) {
+                                        firstError.parentNode.querySelector('input, textarea').scrollIntoView({
+                                            behavior: 'smooth',
+                                            block: 'center'
+                                        });
+                                    }
+                                }
+                            });
+
+                            // Formatage automatique du téléphone
+                            document.getElementById('telephone').addEventListener('input', function() {
+                                let value = this.value.replace(/[^\d]/g, '');
+                                if (value.length > 8) {
+                                    value = value.substring(0, 8);
+                                }
+                                // Format: XX XXX XXX
+                                if (value.length >= 2) {
+                                    value = value.substring(0, 2) + ' ' + value.substring(2);
+                                }
+                                if (value.length >= 6) {
+                                    value = value.substring(0, 6) + ' ' + value.substring(6);
+                                }
+                                this.value = value;
+                            });
+                        });
+                        //]]>
+                    </script>
+                </body>
+            </html>
+        </template>
+
+        <!-- Template pour le formulaire de connexion client -->
+        <template id="client_login_form" name="Connexion Client">
+            <html>
+                <head>
+                    <meta charset="utf-8"/>
+                    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+                    <title>Connexion Client</title>
+                    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+                    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"/>
+                    <style>
+                        * {
+                            margin: 0;
+                            padding: 0;
+                            box-sizing: border-box;
+                        }
+
+                        body {
+                            min-height: 100vh;
+                            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                        }
+
+                        .login-container {
+                            width: 100%;
+                            max-width: 450px;
+                            padding: 20px;
+                        }
+
+                        .login-card {
+                            background: white;
+                            border-radius: 20px;
+                            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+                            overflow: hidden;
+                            animation: slideUp 0.8s ease-out;
+                        }
+
+                        @keyframes slideUp {
+                            from {
+                                opacity: 0;
+                                transform: translateY(50px);
+                            }
+                            to {
+                                opacity: 1;
+                                transform: translateY(0);
+                            }
+                        }
+
+                        .login-header {
+                            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                            color: white;
+                            text-align: center;
+                            padding: 3rem 2rem 2rem 2rem;
+                        }
+
+                        .login-header h1 {
+                            margin: 0;
+                            font-size: 2.2rem;
+                            font-weight: 300;
+                            margin-bottom: 0.5rem;
+                        }
+
+                        .login-header p {
+                            margin: 0;
+                            opacity: 0.9;
+                            font-size: 1.1rem;
+                        }
+
+                        .login-body {
+                            padding: 3rem 2rem;
+                        }
+
+                        .form-group {
+                            margin-bottom: 2rem;
+                        }
+
+                        .form-label {
+                            font-weight: 600;
+                            color: #333;
+                            margin-bottom: 0.8rem;
+                            display: block;
+                        }
+
+                        .input-group {
+                            display: flex;
+                            width: 100%;
+                        }
+
+                        .input-group-text {
+                            background: #f8f9fa;
+                            border: 2px solid #e1e5e9;
+                            border-right: none;
+                            color: #6c757d;
+                            border-radius: 10px 0 0 10px;
+                            padding: 1rem;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            width: 50px;
+                        }
+
+                        .form-control {
+                            border: 2px solid #e1e5e9;
+                            border-left: none;
+                            border-radius: 0 10px 10px 0;
+                            padding: 1rem;
+                            font-size: 1rem;
+                            transition: all 0.3s ease;
+                            flex: 1;
+                        }
+
+                        .form-control:focus {
+                            border-color: #667eea;
+                            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+                            outline: none;
+                        }
+
+                        .btn-login {
+                            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                            border: none;
+                            border-radius: 10px;
+                            padding: 1rem 2rem;
+                            font-size: 1.1rem;
+                            font-weight: 600;
+                            text-transform: uppercase;
+                            letter-spacing: 0.5px;
+                            width: 100%;
+                            color: white;
+                            transition: all 0.3s ease;
+                            margin-bottom: 1.5rem;
+                            cursor: pointer;
+                        }
+
+                        .btn-login:hover {
+                            transform: translateY(-2px);
+                            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+                        }
+
+                        .btn-register {
+                            color: #667eea;
+                            text-decoration: none;
+                            font-weight: 600;
+                            transition: all 0.3s ease;
+                        }
+
+                        .btn-register:hover {
+                            color: #764ba2;
+                            text-decoration: underline;
+                        }
+
+                        .alert {
+                            border-radius: 10px;
+                            border: none;
+                            padding: 1rem 1.5rem;
+                            margin-bottom: 2rem;
+                            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+                            color: white;
+                        }
+
+                        .text-center {
+                            text-align: center;
+                        }
+
+                        .client-badge {
+                            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                            color: white;
+                            padding: 0.3rem 0.8rem;
+                            border-radius: 15px;
+                            font-size: 0.8rem;
+                            font-weight: 600;
+                            margin-left: 10px;
+                        }
+
+                        @media (max-width: 768px) {
+                            .login-header {
+                                padding: 2rem 1.5rem 1.5rem 1.5rem;
+                            }
+
+                            .login-header h1 {
+                                font-size: 1.8rem;
+                            }
+
+                            .login-body {
+                                padding: 2rem 1.5rem;
+                            }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="login-container">
+                        <div class="login-card">
+                            <div class="login-header">
+                                <h1>
+                                    <i class="fas fa-user" style="margin-right: 15px;"/>
+                                    Espace Client
+                                    <span class="client-badge">CLIENT</span>
+                                </h1>
+                                <p>Connectez-vous à votre compte</p>
+                            </div>
+
+                            <div class="login-body">
+                                <div class="card-body">
+                                    <!-- Message d'erreur global -->
+                                    <t t-if="error">
+                                        <div class="alert alert-danger" role="alert">
+                                            <t t-esc="error"/>
+                                        </div>
+                                    </t>
+
+                                    <form method="post" action="/auth/client/login" class="needs-validation" novalidate="novalidate">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                                        <!-- Email -->
+                                        <div class="form-group mb-3">
+                                            <label for="email" class="form-label">Email</label>
+                                            <input type="email" name="email" id="email" class="form-control" required="required"
+                                                   placeholder="votre.email@exemple.com" t-att-value="values and values.get('email') or ''"/>
+                                        </div>
+
+                                        <!-- Mot de passe -->
+                                        <div class="form-group mb-3">
+                                            <label for="motDePasse" class="form-label">Mot de passe</label>
+                                            <input type="password" name="motDePasse" id="motDePasse" class="form-control" required="required"
+                                                   placeholder="Votre mot de passe"/>
+                                        </div>
+
+                                        <!-- Bouton de connexion -->
+                                        <button type="submit" class="btn-login">
+                                            <i class="fas fa-sign-in-alt" style="margin-right: 10px;"/>
+                                            Se connecter
+                                        </button>
+
+                                        <!-- Lien d'inscription -->
+                                        <div class="text-center">
+                                            <p style="margin-bottom: 5px;">Nouveau client ?</p>
+                                            <a href="/auth/client/register" class="btn-register">
+                                                Créer un compte client
+                                            </a>
+                                        </div>
+
+                                        <!-- Liens vers autres connexions -->
+                                        <div class="text-center" style="margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #eee;">
+                                            <p style="margin-bottom: 10px; color: #666;">Autres espaces :</p>
+                                            <div style="display: flex; justify-content: space-around;">
+                                                <a href="/auth/commercial/login" style="color: #2c3e50; text-decoration: none; font-size: 0.9rem;">
+                                                    <i class="fas fa-user-tie"/> Commercial
+                                                </a>
+                                                <a href="/auth/consultant/login" style="color: #764ba2; text-decoration: none; font-size: 0.9rem;">
+                                                    <i class="fas fa-user-graduate"/> Consultant
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </body>
+            </html>
+        </template>
+
+        <!-- Template de succès générique -->
+        <template id="client_success" name="Opération Réussie">
+            <t t-call="website.layout">
+                <div class="container mt-5">
+                    <div class="row justify-content-center">
+                        <div class="col-md-8">
+                            <div class="card shadow">
+                                <div class="card-body text-center p-5">
+                                    <i class="fa fa-check-circle text-success" style="font-size: 4rem; margin-bottom: 20px;"/>
+                                    <h2 class="mb-3"><t t-esc="title or 'Opération réussie !'"/></h2>
+                                    <p class="text-muted mb-4" t-esc="message or 'Votre opération s\'est déroulée avec succès.'"/>
+                                    
+                                    <div class="d-flex justify-content-center gap-3">
+                                        <t t-foreach="buttons or []" t-as="button">
+                                            <a t-attf-href="{{ button['url'] }}" t-attf-class="btn btn-{{ button.get('class', 'primary') }} px-4">
+                                                <t t-if="button.get('icon')">
+                                                    <i t-attf-class="{{ button['icon'] }}" style="margin-right: 8px;"/>
+                                                </t>
+                                                <t t-esc="button['text']"/>
+                                            </a>
+                                        </t>
+                                        <t t-if="not buttons">
+                                            <a href="/" class="btn btn-primary">
+                                                <i class="fa fa-home"/> Retour à l'accueil
+                                            </a>
+                                        </t>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <style>
+                    .btn {
+                        min-width: 180px;
+                        margin: 5px;
+                        transition: all 0.3s ease;
+                    }
+                    .btn:hover {
+                        transform: translateY(-2px);
+                        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+                    }
+                    .card {
+                        border: none;
+                        border-radius: 15px;
+                        overflow: hidden;
+                    }
+                </style>
+            </t>
+        </template>
+    </data>
+</odoo>
